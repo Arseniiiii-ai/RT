@@ -1,0 +1,91 @@
+{
+  "report": {
+    "source": "FaultSeg, DOI 10.5281/zenodo.13162335",
+    "counts": {
+      "train": {
+        "images": 803,
+        "annotations": 2485
+      },
+      "valid": {
+        "images": 17,
+        "annotations": 56
+      },
+      "test": {
+        "images": 9,
+        "annotations": 24
+      }
+    },
+    "source_filename_family_overlap": {
+      "train/valid": 0,
+      "test/train": 0,
+      "test/valid": 0
+    },
+    "model_trained": false,
+    "warning": "Frame families do not overlap by filename, but adjacent frames from the same train may remain correlated. No vision accuracy claimed."
+  },
+  "examples": [
+    {
+      "file": "wheel-samples/frame7048_jpg.rf.f480b5a118a973a2abb6e678415a2b71.jpg",
+      "labels": [
+        "Cracks-Scratches",
+        "Wheel"
+      ],
+      "source": "https://zenodo.org/records/13162335",
+      "license": "CC BY 4.0",
+      "meaning": "source annotations, NOT RT predictions"
+    },
+    {
+      "file": "wheel-samples/frame9088_jpg.rf.612891094011063c12305fc69698a16b.jpg",
+      "labels": [
+        "Shelling",
+        "Wheel"
+      ],
+      "source": "https://zenodo.org/records/13162335",
+      "license": "CC BY 4.0",
+      "meaning": "source annotations, NOT RT predictions"
+    },
+    {
+      "file": "wheel-samples/frame1669_jpg.rf.fbb0d3e03b5cb6a816ee6593ecad1fcf.jpg",
+      "labels": [
+        "Cracks-Scratches",
+        "Shelling",
+        "Wheel"
+      ],
+      "source": "https://zenodo.org/records/13162335",
+      "license": "CC BY 4.0",
+      "meaning": "source annotations, NOT RT predictions"
+    },
+    {
+      "file": "wheel-samples/frame5999_jpg.rf.937c5781e2b5d9b40329784617c0f553.jpg",
+      "labels": [
+        "Cracks-Scratches",
+        "Shelling",
+        "Wheel"
+      ],
+      "source": "https://zenodo.org/records/13162335",
+      "license": "CC BY 4.0",
+      "meaning": "source annotations, NOT RT predictions"
+    },
+    {
+      "file": "wheel-samples/frame7624_jpg.rf.bb1b5b03ff9527bf945c46186afaba66.jpg",
+      "labels": [
+        "Shelling",
+        "Wheel"
+      ],
+      "source": "https://zenodo.org/records/13162335",
+      "license": "CC BY 4.0",
+      "meaning": "source annotations, NOT RT predictions"
+    },
+    {
+      "file": "wheel-samples/frame6001_jpg.rf.ab5d0c19875eb9f6b4e6a84d4805a1bc.jpg",
+      "labels": [
+        "Cracks-Scratches",
+        "Shelling",
+        "Wheel"
+      ],
+      "source": "https://zenodo.org/records/13162335",
+      "license": "CC BY 4.0",
+      "meaning": "source annotations, NOT RT predictions"
+    }
+  ]
+}

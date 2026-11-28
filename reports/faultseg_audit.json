@@ -1,0 +1,24 @@
+{
+  "source": "FaultSeg, DOI 10.5281/zenodo.13162335",
+  "counts": {
+    "train": {
+      "images": 803,
+      "annotations": 2485
+    },
+    "valid": {
+      "images": 17,
+      "annotations": 56
+    },
+    "test": {
+      "images": 9,
+      "annotations": 24
+    }
+  },
+  "source_filename_family_overlap": {
+    "train/valid": 0,
+    "test/train": 0,
+    "test/valid": 0
+  },
+  "model_trained": false,
+  "warning": "Frame families do not overlap by filename, but adjacent frames from the same train may remain correlated. No vision accuracy claimed."
+}

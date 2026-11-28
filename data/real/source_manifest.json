@@ -1,0 +1,38 @@
+{
+  "retrieved_local_date": "2026-11-29",
+  "sources": {
+    "hvac.csv": {
+      "url": "https://raw.githubusercontent.com/unina-sfere/NN4MSP/cbf8d27851c78dced2ce35c7b5798c69acbc1f42/NN4MSP/data/HVAC_data.csv",
+      "sha256": "846b4ed6e9a1c8fe905f77a05dfe8f4f04cdc9599437fc4ee7861a67988027e5",
+      "license": "Upstream repository GPL-3.0; preserve upstream license; no separate data license stated",
+      "source": "https://github.com/unina-sfere/NN4MSP",
+      "kind": "real passenger-coach HVAC measurements",
+      "bytes": 7100567
+    },
+    "metropt3.zip": {
+      "url": "https://archive.ics.uci.edu/static/public/791/metropt%2B3%2Bdataset.zip",
+      "sha256": "aab991a970e58210de853bb8078ce0e63abb4d9412fdc5c79792dae3d8e1721a",
+      "license": "CC BY 4.0",
+      "source": "https://archive.ics.uci.edu/dataset/791/metropt+3+dataset",
+      "kind": "real metro APU telemetry; not passenger-coach HVAC",
+      "bytes": 218381995
+    },
+    "traficom-rolling-stock.zip": {
+      "url": "https://eservices.traficom.fi/LicensesServices/Forms/RautateidenKalustorekisteri.aspx?download=zip",
+      "sha256": "2ea534bcf28c398aba96aa642886a4aa8cb14ae9c8cd5460437893475eea043d",
+      "license": "CC BY 4.0",
+      "source": "https://tieto.traficom.fi/en/open-data",
+      "kind": "Finnish railway vehicle register snapshot 2022-06-21",
+      "bytes": 52422
+    },
+    "faultseg-coco.zip": {
+      "url": "https://zenodo.org/api/records/13162335/files/Labeled_data_coco-segmentation_JSON.zip/content",
+      "sha256": "0c8838b18689cd901083f9efe2a816ecc070969c7b3a282e1dd01d19ad06d189",
+      "license": "CC BY 4.0",
+      "source": "https://zenodo.org/records/13162335",
+      "kind": "real railway wheel images with augmented training views; diagnostic labels, no future failures",
+      "bytes": 33947955
+    }
+  },
+  "nn4msp_commit": "cbf8d27851c78dced2ce35c7b5798c69acbc1f42"
+}

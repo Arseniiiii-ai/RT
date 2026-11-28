@@ -1,0 +1,29 @@
+{
+  "source": "Traficom national rolling stock open-data snapshot",
+  "snapshot_date": "2022-06-21",
+  "download_date": "2026-11-29",
+  "license": "CC BY 4.0",
+  "raw_rows": 10855,
+  "portal_claimed_rows": 10856,
+  "parsed_passenger_coaches": 679,
+  "categories": {
+    "Tavaravaunut": 9211,
+    "Henkilöliikenteen vaunut": 679,
+    "Veturit": 656,
+    "Moottorijunat": 222,
+    "Ratatyökoneet": 70,
+    "Höyryveturit": 15,
+    "Infrastruktuurin mittavaunu": 2
+  },
+  "passenger_with_build_year": 677,
+  "passenger_with_evn": 1,
+  "passenger_with_speed": 574,
+  "warnings": [
+    "Historical register, not a current fleet inventory.",
+    "No failure, repair, mileage, cost, route or readiness labels.",
+    "Some records may be historic or museum stock; no operational eligibility inferred.",
+    "Downloaded file is UTF-8 with BOM, despite portal ISO8859-1 description.",
+    "Portal row count differs from parsed rows by one; parsed count is reported.",
+    "Anonymous HVAC coach IDs cannot be joined to these Finnish vehicle IDs."
+  ]
+}

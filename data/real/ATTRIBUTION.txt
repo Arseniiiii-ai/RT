@@ -1,0 +1,11 @@
+RT data attribution
+
+HVAC: Antonio Lepore, Biagio Palumbo, Gianluca Sposito. NN4MSP, neural network based control charting for multiple stream processes with an application to HVAC systems in passenger railway vehicles. Operational data attributed by the authors to Hitachi Rail STS. DOI: 10.1002/asmb.2702. Repository https://github.com/unina-sfere/NN4MSP, frozen commit cbf8d27851c78dced2ce35c7b5798c69acbc1f42. Upstream repository license GPL-3.0, retained in licenses/NN4MSP-GPL-3.0.txt. No separate data license stated. RT does not copy or execute the upstream modeling code. The derived HVAC data are resampled measurements, not synthetic data.
+
+MetroPT-3: Narjes Davari, Bruno Veloso, Rita Ribeiro, Joao Gama. MetroPT-3 Dataset. UCI Machine Learning Repository. DOI 10.24432/C5VW3R. CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. RT aggregates raw telemetry into right-closed 10-minute windows and derives scores; the four failure intervals remain source reports.
+
+Finnish rolling stock: Finnish Transport and Communications Agency Traficom. National railway rolling stock register open-data snapshot 21 June 2022; publication 30 September 2022. https://tieto.traficom.fi/en/open-data. CC BY 4.0. RT filters passenger coaches and translates field names. This is a historical register, not current operational readiness.
+
+FaultSeg: Muhammad Zakir Shaikh et al. FaultSeg: A Dataset for Train Wheel Defect Detection. Zenodo DOI 10.5281/zenodo.13162335; associated Scientific Data paper DOI 10.1038/s41597-025-04557-0. CC BY 4.0. RT presents six images from the supplied test split and their source annotation classes; no RT vision predictions or accuracy are claimed.
+
+All sources retrieved 29 November 2026 local date. Exact download URLs, checksums and sizes are in source_manifest.json. The different datasets do not describe the same vehicles and are not joined by invented identifiers.
