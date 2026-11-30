@@ -1636,3 +1636,80 @@ body.car-open .car-toggle {
     transition: none !important;
   }
 }
+
+/* ---------- network: tabs, trains, weather ---------- */
+.alerts { width: 340px; }
+.tabs { display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: var(--raise); margin-bottom: 10px; }
+.tabs button { flex: 1; border: 0; background: transparent; padding: 7px 8px; border-radius: 8px; font-weight: 650; color: var(--muted); }
+.tabs button[aria-selected="true"] { background: rgba(95, 227, 211, 0.16); color: var(--text); }
+.tab-note { margin: 0 0 8px; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+.trains-list, .wx-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.train-item { width: 100%; display: grid; grid-template-columns: 52px 1fr; gap: 10px; text-align: left; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--line); background: var(--raise); }
+.train-item:hover, .train-item.sel { border-color: var(--line-strong); background: rgba(255, 255, 255, 0.08); }
+.train-item.sel { box-shadow: inset 3px 0 0 var(--accent); }
+.train-item.alert { border-color: rgba(255, 90, 92, 0.55); }
+.tr-no { font-weight: 800; font-size: 15px; color: var(--accent); align-self: center; }
+.tr-main { display: grid; gap: 2px; min-width: 0; }
+.tr-main b { font-size: 13px; }
+.tr-main small { color: var(--muted); font-size: 11px; }
+.tr-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.tr-chip { font-size: 10.5px; padding: 2px 7px; border-radius: 10px; border: 1px solid var(--line); color: var(--muted); }
+.tr-chip.tel { border-color: rgba(61, 219, 196, 0.5); color: #9ff0e4; }
+.tr-chip.none { border-style: dashed; }
+.tr-chip.alert { border-color: rgba(255, 90, 92, 0.6); color: #ffb7b8; }
+.tr-chip.wx { border-color: rgba(120, 170, 255, 0.6); color: #bcd3ff; }
+.wx-modes { display: flex; gap: 4px; margin-bottom: 8px; }
+.wx-modes button { flex: 1; border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 6px 8px; font-size: 12px; color: var(--muted); font-weight: 600; }
+.wx-modes button[aria-pressed="true"] { background: rgba(120, 170, 255, 0.16); color: var(--text); border-color: rgba(120, 170, 255, 0.5); }
+.wx-row button { width: 100%; display: grid; grid-template-columns: 44px 1fr auto auto auto; gap: 6px 8px; align-items: baseline; text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--raise); font-variant-numeric: tabular-nums; }
+.wx-row button b { color: var(--accent); }
+.wx-row button span { font-size: 12.5px; }
+.wx-row .wx-val { color: #dbe9ee; font-weight: 600; }
+.wx-row small { grid-column: 1 / -1; color: var(--muted); font-size: 11px; }
+.wx-row.lvl1 button { border-color: rgba(120, 170, 255, 0.5); }
+.wx-row.lvl2 button { border-color: rgba(255, 176, 46, 0.7); background: rgba(255, 176, 46, 0.08); }
+.wx-row.lvl2 small { color: #ffd28a; }
+
+/* ---------- train header in car panel ---------- */
+.car-body { overflow: auto; }
+.train-head { padding: 12px 14px 0; display: grid; gap: 8px; }
+.th-top { display: grid; gap: 2px; }
+.th-top b { font-size: 15px; }
+.th-top span { font-size: 12px; color: var(--muted); }
+.th-note { margin: 0; font-size: 11.5px; color: var(--faint); line-height: 1.45; }
+.tw-wx { display: grid; gap: 2px; padding: 9px 11px; border-radius: 10px; border: 1px solid rgba(120, 170, 255, 0.35); background: rgba(120, 170, 255, 0.07); }
+.tw-wx span { font-size: 11px; color: var(--muted); }
+.tw-wx b { font-size: 14px; font-variant-numeric: tabular-nums; }
+.tw-wx small { font-size: 11.5px; color: #bcd3ff; }
+.tw-wx.lvl2 { border-color: rgba(255, 176, 46, 0.7); background: rgba(255, 176, 46, 0.1); }
+.tw-wx.lvl2 small { color: #ffd28a; }
+#carBody { padding: 12px 14px 18px; display: grid; gap: 12px; align-content: start; }
+.car-type { margin: 0; font-size: 12px; color: #cfe0e4; font-weight: 600; }
+.mismatch { margin: 0; font-size: 12px; line-height: 1.45; color: #d9c9a8; padding: 9px 11px; border-radius: 10px; border: 1px dashed rgba(255, 196, 120, 0.5); background: rgba(255, 196, 120, 0.06); }
+.muted.small { font-size: 11.5px; margin: 0; }
+
+/* ---------- map labels ---------- */
+.lbl.train-tag { display: grid; justify-items: center; gap: 1px; }
+.lbl.train-tag em { font-style: normal; font-size: 10px; padding: 1px 6px; border-radius: 8px; margin-top: 2px; }
+.lbl.train-tag .tg-alert { background: var(--alert); color: #fff; font-weight: 700; }
+.lbl.train-tag .tg-wx { background: rgba(120, 170, 255, 0.85); color: #071626; font-weight: 700; }
+.lbl.train-tag.sel { border-color: #fff; box-shadow: 0 0 22px rgba(255, 255, 255, 0.35); }
+.lbl.train-tag.has-alert { border-color: var(--alert); }
+.lbl.station .wx { font-style: normal; font-size: 10px; color: #bcd3ff; }
+.lbl.station .wx:empty { display: none; }
+.lbl.station.wx1 .wx { color: #9fd0ff; }
+.lbl.station.wx2 .wx { color: #ffd28a; font-weight: 700; }
+
+/* ---------- consist strip car types ---------- */
+.cs-car.t-generator { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 4px, transparent 4px 8px); }
+.cs-car.t-restaurant .cs-num::after { content: " ☕"; font-size: 9px; }
+.cs-car.t-staff .cs-num::after { content: " ★"; font-size: 9px; color: var(--muted); }
+
+/* Small screens: keep only train numbers and station names on the map. */
+@media (max-width: 900px) {
+  .lbl.train-tag { padding: 3px 7px; font-size: 11px; }
+  .lbl.train-tag span, .lbl.train-tag em { display: none; }
+  .lbl.station span, .lbl.station .wx { display: none; }
+  .lbl.station.terminal b { font-size: 11px; }
+  .lbl.alert-tag span { display: none; }
+}

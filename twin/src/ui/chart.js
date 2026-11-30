@@ -15,14 +15,23 @@ export function deviationChart(telemetry, position, i) {
   const now = telemetry.frameMinutes(i);
   const windowMin = 360;
   const pts = [];
+  let brokeAfter = false;
   for (let j = i; j >= 0; j--) {
     const m = telemetry.frameMinutes(j);
     if (now - m > windowMin) break;
-    pts.unshift({ m, v: telemetry.reading(position, j).absDeviation, gapBefore: telemetry.gapBeforeMinutes(j) > 0 });
+    const r = telemetry.reading(position, j);
+    if (!r) {
+      // A missing row breaks the line, like a time gap does.
+      if (pts.length) pts[0].gapBefore = true;
+      brokeAfter = true;
+      continue;
+    }
+    pts.unshift({ m, v: r.absDeviation, gapBefore: telemetry.gapBeforeMinutes(j) > 0 });
   }
   const reading = telemetry.reading(position, i);
   const f = reading.forecastAbsDeviation30m;
-  const maxV = Math.max(3, f + MODEL_MAE_C, ...pts.map((p) => p.v)) * 1.12;
+  const hasForecast = f != null;
+  const maxV = Math.max(3, hasForecast ? f + MODEL_MAE_C : 0, ...pts.map((p) => p.v)) * 1.12;
   const x = (m) => L + ((m - (now - windowMin)) / (windowMin + 30)) * (W - L - R);
   const y = (v) => T + (1 - v / maxV) * (H - T - B);
 
@@ -62,9 +71,15 @@ export function deviationChart(telemetry, position, i) {
     ${gapNote}
     <path d="${path}" class="c-line"/>
     ${dots}
-    <rect x="${xf - 5}" y="${y(f + MODEL_MAE_C)}" width="10" height="${Math.max(2, y(Math.max(0, f - MODEL_MAE_C)) - y(f + MODEL_MAE_C))}" rx="3" class="c-band"/>
+    ${
+      hasForecast
+        ? `<rect x="${xf - 5}" y="${y(f + MODEL_MAE_C)}" width="10" height="${Math.max(2, y(Math.max(0, f - MODEL_MAE_C)) - y(f + MODEL_MAE_C))}" rx="3" class="c-band"/>
     <line x1="${xn}" y1="${y(reading.absDeviation)}" x2="${xf}" y2="${y(f)}" class="c-fc"/>
-    <circle cx="${xf}" cy="${y(f)}" r="3.4" class="c-fdot"/>
+    <circle cx="${xf}" cy="${y(f)}" r="3.4" class="c-fdot"/>`
+        : `<text x="${xf}" y="${T + 10}" text-anchor="end" class="c-note">без прогноза</text>`
+    }
   </svg>
-  <div class="chart-legend"><span><i class="lg-m"></i>измерено |салон − уставка|</span><span><i class="lg-f"></i>прогноз модели ± MAE ${fmt(MODEL_MAE_C, 2)} °C</span></div>`;
+  <div class="chart-legend"><span><i class="lg-m"></i>измерено |салон − уставка|${brokeAfter ? " · разрывы = нет строки" : ""}</span>${
+    hasForecast ? `<span><i class="lg-f"></i>прогноз модели ± MAE ${fmt(MODEL_MAE_C, 2)} °C</span>` : ""
+  }</div>`;
 }

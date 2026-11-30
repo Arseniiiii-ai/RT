@@ -1,0 +1,217 @@
+{
+  "scenario_day": "2026-11-30",
+  "scenario_note": "Runs are placed on 30.11-01.12.2026 by the published schedule rules. Positions are computed from the schedule, not from GPS.",
+  "rolling_stock": {
+    "charme": {
+      "label": "Stadler CHARME",
+      "maker": "Stadler Kazakhstan (Астана)",
+      "facts": "Купе 40 мест, плацкарт 58 (в части сообщений 56), вагоны для маломобильных 18 мест, вагоны-генераторы; −50…+45 °C; кондиционеры Liebherr; срок службы 40 лет.",
+      "sources": [
+        "https://www.stadlerrail.com/media/media-releases/kazakstan-sleeping-coaches-enters-service",
+        "https://www.railwaygazette.com/kazakhstan/2026/11/12/locally-built-stadler-charme-sleeping-cars-enter-service-in-kazakhstan"
+      ]
+    },
+    "rws": {
+      "label": "RWS Wagon (бывш. «ЗИКСТО»)",
+      "maker": "RWS Wagon, Петропавловск",
+      "facts": "Вагоны 2025–2026 годов, климат-контроль, обеззараживание воздуха, центральная система кондиционирования.",
+      "sources": [
+        "https://rail-news.kz/ru/passenger-transportation/25327-ktz-obnovilo-sostav-poezda-mangystau-semei-novymi-vagonami.html"
+      ]
+    },
+    "talgo": {
+      "label": "Тальго",
+      "maker": "Talgo / сборка в Казахстане",
+      "facts": "Короткие сочленённые вагоны; в парке более 600 вагонов Тальго; купе Тальго на 20 мест.",
+      "sources": [
+        "https://rus.baq.kz/vpervye-v-tsentralnoy-azii-kazahstan-zapustil-passazhirskie-poezda-stadler-320053671",
+        "https://digitalbusiness.kz/2026-11-13/vagoni-s-zavoda-stadler-otpravlyayutsya-v-semey-na-perviy-reys-prodali-90-biletov"
+      ]
+    }
+  },
+  "trains": [
+    {
+      "id": "3",
+      "number": "№3",
+      "pair": "3/4",
+      "name": "Нұрлы жол → Алматы-2",
+      "stock": "charme",
+      "via": ["astana", "karaganda", "agadyr", "moiynty", "saryshagan", "shu", "otar", "almaty"],
+      "depart": "2026-11-30T13:10",
+      "arrive": "2026-12-01T08:30",
+      "frequency": "ежедневно",
+      "schedule_source": "https://rail-news.kz/ru/passenger-transportation/25279-prodaza-biletov-na-poezda-stadler-iz-astany-v-almaty-i-semei-otkryvaetsia-5-noiabria.html",
+      "consist": {
+        "kind": "scenario",
+        "count": 24,
+        "note": "24 позиции: сценарий интерфейса. Фактическая составность №3/4 в источниках не опубликована."
+      },
+      "telemetry": {
+        "vehicle": "Train_3",
+        "positions": { "1": 1, "2": 2, "3": 3, "4": 12, "5": 18, "6": 24 },
+        "forecast": true
+      },
+      "primary": true
+    },
+    {
+      "id": "4",
+      "number": "№4",
+      "pair": "3/4",
+      "name": "Алматы-2 → Нұрлы жол",
+      "stock": "charme",
+      "via": ["almaty", "otar", "shu", "saryshagan", "moiynty", "agadyr", "karaganda", "astana"],
+      "depart": "2026-11-30T12:12",
+      "arrive": "2026-12-01T07:03",
+      "frequency": "ежедневно",
+      "schedule_source": "https://rail-news.kz/ru/passenger-transportation/25279-prodaza-biletov-na-poezda-stadler-iz-astany-v-almaty-i-semei-otkryvaetsia-5-noiabria.html",
+      "consist": {
+        "kind": "scenario",
+        "count": 24,
+        "note": "Второй состав №3/4. Составность не опубликована, показан тот же сценарий из 24 позиций."
+      }
+    },
+    {
+      "id": "154",
+      "number": "№154",
+      "pair": "153/154",
+      "name": "Семей → Нұрлы жол",
+      "stock": "charme",
+      "via": ["semey", "pavlodar", "ekibastuz", "ereymentau", "astana"],
+      "depart": "2026-11-30T15:00",
+      "arrive": "2026-12-01T05:05",
+      "frequency": "через день",
+      "parity_note": "День обратного рейса выведен из графика «по нечётным» для №153 и не подтверждён.",
+      "schedule_source": "https://rail-news.kz/ru/passenger-transportation/25279-prodaza-biletov-na-poezda-stadler-iz-astany-v-almaty-i-semei-otkryvaetsia-5-noiabria.html",
+      "consist": {
+        "kind": "published_types",
+        "types": [
+          "generator",
+          "staff",
+          "kupe",
+          "kupe",
+          "kupe",
+          "kupe",
+          "kupe",
+          "platskart",
+          "platskart",
+          "platskart",
+          "platskart",
+          "platskart",
+          "generator"
+        ],
+        "note": "Опубликовано: 13 вагонов, 5 купе, 5 плацкарт, 1 штабной, 2 вагона-электростанции. Порядок вагонов в источнике не указан.",
+        "source": "https://digitalbusiness.kz/2026-11-13/vagoni-s-zavoda-stadler-otpravlyayutsya-v-semey-na-perviy-reys-prodali-90-biletov"
+      },
+      "telemetry": {
+        "vehicle": "Train_1",
+        "positions": { "1": 3, "2": 4, "3": 5, "4": 8, "5": 9, "6": 10 },
+        "forecast": false
+      }
+    },
+    {
+      "id": "47",
+      "number": "№47",
+      "pair": "47/48",
+      "name": "Нұрлы жол → Атырау",
+      "stock": "charme",
+      "via": ["astana", "lisakovsk", "khromtau", "kandyagash", "shubarkuduk", "sagiz", "makat", "atyrau"],
+      "depart": "2026-11-29T21:35",
+      "arrive": "2026-12-01T12:20",
+      "frequency": "через день",
+      "parity_note": "Время отправления по онлайн-табло КТЖ, длительность принята как у обратного рейса №48 (1 сут 14 ч 45 мин).",
+      "schedule_source": "https://rail-news.kz/ru/passenger-transportation/25409-novye-vagony-stadler-vyidut-na-marsrut-nurly-zol-atyrau-s-23-noiabria.html",
+      "consist": {
+        "kind": "published_count",
+        "count": 9,
+        "women_car": 4,
+        "note": "Опубликовано: 9 пассажирских вагонов, купе и плацкарт; вагон №4 женский. Распределение типов не указано."
+      }
+    },
+    {
+      "id": "48",
+      "number": "№48",
+      "pair": "47/48",
+      "name": "Атырау → Нұрлы жол",
+      "stock": "charme",
+      "via": ["atyrau", "makat", "sagiz", "shubarkuduk", "kandyagash", "khromtau", "lisakovsk", "astana"],
+      "depart": "2026-11-29T22:40",
+      "arrive": "2026-12-01T13:25",
+      "frequency": "через день",
+      "schedule_source": "https://www.tutu.ru/poezda/view_d.php?np=e00cfe",
+      "consist": {
+        "kind": "published_count",
+        "count": 9,
+        "women_car": 4,
+        "note": "Опубликовано: 9 пассажирских вагонов; вагон №4 женский."
+      }
+    },
+    {
+      "id": "37",
+      "number": "№37",
+      "pair": "37/38",
+      "name": "Маңғыстау → Семей",
+      "stock": "rws",
+      "via": [
+        "mangystau",
+        "shetpe",
+        "beineu",
+        "sagiz",
+        "shubarkuduk",
+        "kandyagash",
+        "khromtau",
+        "lisakovsk",
+        "astana",
+        "ekibastuz",
+        "pavlodar",
+        "semey"
+      ],
+      "depart": "2026-11-30T07:03",
+      "arrive": "2026-12-02T23:35",
+      "frequency": "через день",
+      "parity_note": "Чётность дней курсирования не подтверждена; выбран рейс, находящийся в пути 30.11.",
+      "schedule_source": "https://www.ufs-online.ru/raspisanie-poezdov/train-037%D1%82",
+      "consist": {
+        "kind": "published_types",
+        "types": ["kupe", "kupe", "kupe", "kupe", "restaurant", "platskart", "platskart", "platskart", "platskart"],
+        "note": "Опубликовано: 4 купе, 4 плацкарт и вагон-ресторан, 331 место. Порядок вагонов не указан.",
+        "source": "https://rail-news.kz/ru/passenger-transportation/25327-ktz-obnovilo-sostav-poezda-mangystau-semei-novymi-vagonami.html"
+      }
+    },
+    {
+      "id": "82",
+      "number": "№82",
+      "pair": "81/82",
+      "name": "Орал → Нұрлы жол",
+      "stock": "talgo",
+      "via": ["oral", "aktobe", "kandyagash", "khromtau", "lisakovsk", "astana"],
+      "depart": "2026-11-30T09:55",
+      "arrive": "2026-12-01T15:04",
+      "frequency": "через день",
+      "schedule_source": "https://rus.baq.kz/v-kazahstane-otmechayut-den-zheleznodorozhnika-itogi-raboty-ktzh-za-polgoda-320037591",
+      "consist": {
+        "kind": "scenario",
+        "count": 16,
+        "talgo": true,
+        "note": "Тальго. Число вагонов в источнике не указано, 16 позиций показаны как сценарий."
+      }
+    },
+    {
+      "id": "81",
+      "number": "№81",
+      "pair": "81/82",
+      "name": "Нұрлы жол → Орал",
+      "stock": "talgo",
+      "via": ["astana", "lisakovsk", "khromtau", "kandyagash", "aktobe", "oral"],
+      "depart": "2026-11-30T23:55",
+      "arrive": "2026-12-02T05:20",
+      "frequency": "через день",
+      "schedule_source": "https://rus.baq.kz/v-kazahstane-otmechayut-den-zheleznodorozhnika-itogi-raboty-ktzh-za-polgoda-320037591",
+      "consist": {
+        "kind": "scenario",
+        "count": 16,
+        "talgo": true,
+        "note": "Тальго. Число вагонов в источнике не указано, 16 позиций показаны как сценарий."
+      }
+    }
+  ]
+}

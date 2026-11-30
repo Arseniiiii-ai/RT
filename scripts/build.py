@@ -1,7 +1,7 @@
 """Build RT: the 3D trip twin (main page) and the data and model lab.
 
 Outputs
-  dist/index.html        3D twin, loads dist/twin.js
+  dist/index.html        3D twin of the KZ network, loads dist/twin.js
   dist/twin.js           bundled app (three.js included), made by esbuild
   dist/lab.html          data sources, model metrics, registry, compressor, wheels
   RT-demo.html           3D twin as ONE offline file (no server, no internet)
@@ -43,10 +43,14 @@ def fill(template, **values):
 
 # ---------- 3D twin ----------
 operations = json.loads((dist / "operations-real.json").read_text())
+network_path = dist / "network-kz.json"
+if not network_path.exists():
+    sys.exit("dist/network-kz.json missing: run scripts/download_open_data.py and scripts/build_geo.py")
+network = json.loads(network_path.read_text())
 twin = (root / "twin/index.html").read_text().replace("/*__CSS__*/", (root / "twin/styles.css").read_text())
 twin = twin.replace(
     "<!--DATA-->",
-    f'<script id="rt-data" type="application/json">{inline_json({"operations": operations})}</script>',
+    f'<script id="rt-data" type="application/json">{inline_json({"operations": operations, "network": network})}</script>',
 )
 code = bundle.read_text().replace("</script", "<\\/script")
 hosted = fill(twin.replace("<!--APP-->", '<script src="twin.js"></script>'), LAB_HREF="lab.html")

@@ -6,14 +6,14 @@
     <meta name="color-scheme" content="dark" />
     <meta
       name="description"
-      content="RT: 3D цифровой двойник пассажирского рейса №3/4 Нұрлы жол → Алматы-2. Replay реальных исторических измерений NN4MSP, объяснимые тревоги, демо-журнал проверок."
+      content="RT: 3D цифровой двойник пассажирской сети Казахстана. Реальный рельеф и железные дороги, поезда КТЖ по расписанию, погода Open-Meteo, replay измерений NN4MSP, объяснимые тревоги."
     />
-    <title>RT · Рейс №3/4</title>
+    <title>RT · Сеть КТЖ</title>
     <style>
       /*__CSS__*/
     </style>
   </head>
-  <body data-view="route" class="car-open">
+  <body data-view="network" class="car-open">
     <a class="skip" href="#carPanel">К панели вагона</a>
     <div class="app">
       <header class="topbar">
@@ -21,15 +21,15 @@
           ><span>RT</span><small>цифровой двойник</small></a
         >
         <div class="trip">
-          <span class="trip-no">Рейс №3/4</span>
-          <span class="trip-route">Нұрлы жол <span aria-hidden="true">→</span><span class="sr">до</span> Алматы-2</span>
+          <span class="trip-no" id="tripNo">Рейс №3</span>
+          <span class="trip-route" id="tripRoute">Нұрлы жол → Алматы-2</span>
           <span class="trip-progress" aria-hidden="true"><i id="tripBar"></i></span>
         </div>
         <div
           class="trip-clock"
-          title="Время по расписанию рейса в ускоренном воспроизведении. Не текущее время и не GPS."
+          title="Время сценария 30.11–01.12.2026 в ускоренном воспроизведении. Не текущее время и не GPS."
         >
-          <small>Время рейса · сценарий</small>
+          <small>Время сценария · Астана</small>
           <b id="tripClock">13:10</b><span id="tripDay"></span>
         </div>
         <button type="button" class="alarm" id="alarmPill" aria-label="Открыть самый серьёзный вагон">
@@ -37,11 +37,12 @@
         </button>
         <div class="source" tabindex="0" aria-describedby="sourceTip">
           <span class="dot replay" aria-hidden="true"></span>
-          <span><b>Исторический replay</b><small>NN4MSP · не данные КТЖ</small></span>
+          <span><b>Replay + реальная карта</b><small>датчики NN4MSP · не данные КТЖ</small></span>
           <div class="tip" id="sourceTip" role="tooltip">
-            Измерения: открытый набор <b id="srcName">NN4MSP</b> (6 вагонов Train_3, год скрыт источником), условно на
-            позициях 01, 02, 03, 12, 18, 24. Маршрут реален, но движение и 24 позиции состава это сценарий интерфейса,
-            не GPS и не фактическая составность.
+            Карта: рельеф AWS Terrain Tiles, границы и железные дороги Natural Earth. Поезда: номера и расписания из
+            публикаций КТЖ, позиция по расписанию, не GPS. Погода: Open-Meteo (прогноз и архив ERA5). Измерения в вагонах:
+            открытый набор <b id="srcName">NN4MSP</b> (Италия, год скрыт), условно на двух поездах. Ничто из этого не
+            является данными КТЖ.
           </div>
         </div>
         <div class="top-actions">
@@ -59,12 +60,12 @@
         <div class="viewport">
           <canvas
             id="scene"
-            aria-label="3D-сцена: маршрут, поезд и вагоны. Управление: перетаскивание, колесо, кнопки вида."
+            aria-label="3D-сцена: карта Казахстана, поезда и вагоны. Управление: перетаскивание, колесо, кнопки вида."
             tabindex="-1"
           ></canvas>
           <div class="labels" id="labels" aria-hidden="true"></div>
           <div class="hud-views" role="group" aria-label="Вид камеры">
-            <button type="button" data-view="route" aria-pressed="true"><kbd>1</kbd> Маршрут</button>
+            <button type="button" data-view="network" aria-pressed="true"><kbd>1</kbd> Сеть</button>
             <button type="button" data-view="train" aria-pressed="false"><kbd>2</kbd> Состав</button>
             <button type="button" data-view="car" aria-pressed="false"><kbd>3</kbd> Вагон</button>
             <span class="sep" aria-hidden="true"></span>
@@ -75,8 +76,7 @@
             <i id="compassNeedle"><b>С</b></i>
           </div>
           <p class="scene-note">
-            Линия по координатам станций, приблизительно · движение: ускоренный replay, не GPS · состав в увеличенном
-            масштабе
+            Рельеф и линии: открытые данные · позиции по расписанию, не GPS · составы в увеличенном масштабе
           </p>
           <div class="fallback" id="fallback" hidden>
             <b>3D недоступно в этом браузере</b>
@@ -84,9 +84,29 @@
           </div>
         </div>
 
-        <aside class="alerts" aria-labelledby="alertsTitle">
-          <h2 id="alertsTitle"><span>Что требует внимания</span><small>порог |салон − уставка| ≥ 2 °C</small></h2>
-          <ul id="alertsList" class="alerts-list"></ul>
+        <aside class="alerts" aria-label="Сеть, тревоги и погода">
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" data-tab="trains" aria-selected="true">Поезда</button>
+            <button type="button" role="tab" data-tab="alerts" aria-selected="false">Тревоги</button>
+            <button type="button" role="tab" data-tab="weather" aria-selected="false">Погода</button>
+          </div>
+          <div id="tabTrains" role="tabpanel">
+            <p class="tab-note">Поезда в пути 30.11–01.12.2026 по опубликованным расписаниям. Нажмите, чтобы приблизить.</p>
+            <ul id="trainsList" class="trains-list"></ul>
+          </div>
+          <div id="tabAlerts" role="tabpanel" hidden>
+            <p class="tab-note">Порог |салон − уставка| ≥ 2 °C, только вагоны с датчиками.</p>
+            <ul id="alertsList" class="alerts-list"></ul>
+          </div>
+          <div id="tabWeather" role="tabpanel" hidden>
+            <div class="wx-modes" role="group" aria-label="Источник погоды">
+              <button type="button" data-wxmode="now" aria-pressed="true">Сейчас · прогноз</button>
+              <button type="button" data-wxmode="blizzard_2026_03" aria-pressed="false">Буран 10.03.2026</button>
+            </div>
+            <p class="tab-note" id="wxSource"></p>
+            <ul id="wxList" class="wx-list"></ul>
+            <p class="tab-note">Правила интерфейса, не нормативы КТЖ: порывы ≥ 20 м/с, метель (снег ≥ 0,3 см/ч и порывы ≥ 12 м/с), мороз ≤ −25 °C, жара ≥ 35 °C.</p>
+          </div>
         </aside>
 
         <aside class="car" id="carPanel" aria-labelledby="carTitle" tabindex="-1">
@@ -104,7 +124,10 @@
               ⇥
             </button>
           </header>
-          <div class="car-body" id="carBody"></div>
+          <div class="car-body">
+            <div class="train-head" id="trainHead"></div>
+            <div id="carBody"></div>
+          </div>
         </aside>
       </main>
 
@@ -135,11 +158,11 @@
           </div>
         </div>
         <div class="consist-wrap">
-          <div class="consist" id="consist" role="group" aria-label="Состав: 24 позиции. Выберите вагон."></div>
+          <div class="consist" id="consist" role="group" aria-label="Состав выбранного поезда. Выберите вагон."></div>
           <div class="legend" aria-hidden="true">
             <span><i class="alert"></i>тревога</span><span><i class="forecast"></i>прогноз</span
             ><span><i class="ok"></i>норма</span><span><i class="nodata"></i>нет телеметрии</span>
-            <span class="legend-note">24 позиции: сценарий интерфейса, не подтверждённая составность</span>
+            <span class="legend-note"></span>
           </div>
         </div>
       </footer>
@@ -170,7 +193,11 @@
         <dt><kbd>[</kbd> <kbd>]</kbd></dt>
         <dd>предыдущий / следующий вагон</dd>
         <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt>
-        <dd>маршрут / состав / вагон</dd>
+        <dd>сеть / состав / вагон</dd>
+        <dt><kbd>N</kbd></dt>
+        <dd>следующий поезд</dd>
+        <dt><kbd>W</kbd></dt>
+        <dd>погода на маршрутах</dd>
         <dt><kbd>+</kbd> <kbd>−</kbd></dt>
         <dd>приблизить / отдалить</dd>
         <dt><kbd>A</kbd></dt>
@@ -178,7 +205,7 @@
         <dt><kbd>J</kbd></dt>
         <dd>демо-журнал</dd>
         <dt><kbd>Esc</kbd></dt>
-        <dd>шаг назад: вагон → состав → маршрут</dd>
+        <dd>шаг назад: вагон → состав → сеть</dd>
         <dt>Мышь</dt>
         <dd>перетащить: вращать · правая кнопка: сдвиг · колесо: масштаб · клик по вагону: открыть</dd>
       </dl>

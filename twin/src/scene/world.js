@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { isLake, lakeOutline, naturalHeight, roadLevel, unproject } from "../geo/route.js";
 
 export const BG = new THREE.Color("#06141b");
 
@@ -20,78 +19,98 @@ function dotTexture() {
 }
 export const DOT = dotTexture();
 
-/** Spatial hash of route points so terrain can be flattened along the track. */
-function routeIndex(points, cell = 3) {
-  const map = new Map();
-  for (let i = 0; i < points.length; i += 4) {
-    const p = points[i];
-    const key = Math.floor(p.x / cell) * 4096 + Math.floor(p.z / cell);
-    if (!map.has(key)) map.set(key, []);
-    map.get(key).push(p);
+const smooth = (a, b, v) => THREE.MathUtils.smoothstep(v, a, b);
+
+/**
+ * Terrain mesh with one vertex per grid node of the real relief.
+ * Kazakhstan is in full colour, neighbours are dimmed, water sits under a water plane.
+ * Ground under every mapped rail line is lowered so trains never clip into hills.
+ */
+function buildTerrain(geo, network) {
+  const { cols, rows, step, lon0, lat1, heights, region } = geo.grid;
+  const count = cols * rows;
+  const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+  const y = new Float32Array(count);
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) y[r * cols + c] = geo.nodeHeight(c, r);
   }
-  return (x, z) => {
-    const cx = Math.floor(x / cell);
-    const cz = Math.floor(z / cell);
-    let best = Infinity;
-    for (let dx = -1; dx <= 1; dx++) {
-      for (let dz = -1; dz <= 1; dz++) {
-        const list = map.get((cx + dx) * 4096 + cz + dz);
-        if (!list) continue;
-        for (const p of list) best = Math.min(best, (p.x - x) ** 2 + (p.z - z) ** 2);
+
+  // Embankment: lower the four corners of every cell a rail passes through.
+  for (const line of network.rails) {
+    for (const p of geo.polyline(line.coords, 0.5)) {
+      const [lat, lon] = geo.unproject(p.x, p.z);
+      const fc = (lon - lon0) / step;
+      const fr = (lat1 - lat) / step;
+      const ground = Math.max(0.03, geo.groundAt(lat, lon)) - 0.025;
+      for (const [dc, dr] of [
+        [0, 0],
+        [1, 0],
+        [0, 1],
+        [1, 1],
+      ]) {
+        const c = Math.floor(fc) + dc;
+        const r = Math.floor(fr) + dr;
+        if (c < 0 || r < 0 || c >= cols || r >= rows) continue;
+        const i = r * cols + c;
+        if (region[i] !== 0) y[i] = Math.min(y[i], ground);
       }
     }
-    return Math.sqrt(best);
-  };
-}
-
-function buildTerrain(route) {
-  const W = 236;
-  const D = 160;
-  const SX = 380;
-  const SZ = 258;
-  const geometry = new THREE.PlaneGeometry(W, D, SX, SZ);
-  geometry.rotateX(-Math.PI / 2);
-  const pos = geometry.attributes.position;
-  const colors = new Float32Array(pos.count * 3);
-  const distance = routeIndex(route.points);
-  const c = new THREE.Color();
-  const steppeA = new THREE.Color("#25392f");
-  const steppeB = new THREE.Color("#344a39");
-  const sand = new THREE.Color("#55503a");
-  const rock = new THREE.Color("#5a6169");
-  const snow = new THREE.Color("#a9b9c7");
-  const lakeBed = new THREE.Color("#0b1d24");
-  const gravel = new THREE.Color("#20282b");
-
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    const z = pos.getZ(i);
-    const [lat, lon] = unproject(x, z);
-    const lake = isLake(lat, lon);
-    const d = distance(x, z);
-    // Flatten the relief into an embankment along the track.
-    const k = 1 - THREE.MathUtils.smoothstep(d, 0.3, 1.9);
-    const h = THREE.MathUtils.lerp(naturalHeight(lat, lon, lake), roadLevel(lat, lon) - 0.03, k);
-    pos.setY(i, h);
-
-    const tint = (Math.sin(lat * 9.1 + lon * 3.7) * 0.5 + 0.5) * 0.6 + 0.2;
-    c.copy(steppeA).lerp(steppeB, tint);
-    const sandy = Math.exp(-0.5 * ((lat - 45.0) / 0.45) ** 2) * Math.exp(-0.5 * ((lon - 76.0) / 1.2) ** 2);
-    c.lerp(sand, Math.min(1, sandy * 1.4));
-    if (h > 0.9) c.lerp(rock, Math.min(1, (h - 0.9) / 1.4));
-    if (h > 3.3) c.lerp(snow, Math.min(1, (h - 3.3) / 0.9));
-    if (lake) c.copy(lakeBed);
-    if (d < 0.35) c.lerp(gravel, 0.7);
-    const edge = Math.min(1, Math.min(W / 2 - Math.abs(x), D / 2 - Math.abs(z)) / 26);
-    c.lerp(BG, 1 - edge);
-    colors[i * 3] = c.r;
-    colors[i * 3 + 1] = c.g;
-    colors[i * 3 + 2] = c.b;
   }
+
+  const north = new THREE.Color("#4a5a3a");
+  const steppe = new THREE.Color("#66674a");
+  const desert = new THREE.Color("#8a7a58");
+  const rock = new THREE.Color("#6d6c6a");
+  const snow = new THREE.Color("#dfe7ee");
+  const foreign = new THREE.Color("#1b262b");
+  const water = new THREE.Color("#0b2531");
+  const c = new THREE.Color();
+  const [xMin, zMax] = geo.project(lat1 - (rows - 1) * step, lon0);
+  const [xMax, zMin] = geo.project(lat1, lon0 + (cols - 1) * step);
+  for (let r = 0; r < rows; r++) {
+    const lat = lat1 - r * step;
+    for (let col = 0; col < cols; col++) {
+      const lon = lon0 + col * step;
+      const i = r * cols + col;
+      const [x, z] = geo.project(lat, lon);
+      positions.set([x, y[i], z], i * 3);
+      const elev = heights[i];
+      const reg = region[i];
+      if (reg === 0) {
+        c.copy(water);
+      } else {
+        const tint = 0.5 + 0.5 * Math.sin(lat * 7.3 + lon * 2.9) * Math.cos(lon * 5.1 - lat * 1.7);
+        c.copy(desert).lerp(steppe, smooth(43.5, 47.5, lat));
+        c.lerp(north, smooth(49, 53, lat) * 0.85);
+        c.lerp(desert, tint * 0.12);
+        c.lerp(rock, smooth(900, 2200, elev));
+        c.lerp(snow, smooth(2800, 3800, elev));
+        if (reg === 1) c.lerp(foreign, 0.62);
+      }
+      colors.set([c.r, c.g, c.b], i * 3);
+    }
+  }
+  const index = new Uint32Array((cols - 1) * (rows - 1) * 6);
+  let k = 0;
+  for (let r = 0; r < rows - 1; r++) {
+    for (let col = 0; col < cols - 1; col++) {
+      const a = r * cols + col;
+      const b = a + 1;
+      const d = a + cols;
+      const e = d + 1;
+      index.set([a, d, b, b, d, e], k);
+      k += 6;
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  geometry.setIndex(new THREE.BufferAttribute(index, 1));
   geometry.computeVertexNormals();
 
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, metalness: 0.02 });
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0.0 });
+  const bounds = { xMin, xMax, zMin, zMax };
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;")
@@ -107,45 +126,69 @@ function buildTerrain(route) {
       .replace(
         "#include <opaque_fragment>",
         `#include <opaque_fragment>
-        float contour = rtLine(vWPos.y * 2.6, 1.3);
-        float major = rtLine(vWPos.y * 0.65, 1.6);
-        float grid = max(rtLine(vWPos.x / 8.0, 1.0), rtLine(vWPos.z / 8.0, 1.0));
-        float edge = clamp(min(118.0 - abs(vWPos.x), 80.0 - abs(vWPos.z)) / 26.0, 0.0, 1.0);
-        gl_FragColor.rgb += vec3(0.16, 0.62, 0.62) * (contour * 0.045 + major * 0.09) * edge;
-        gl_FragColor.rgb += vec3(0.25, 0.55, 0.65) * grid * 0.035 * edge;`,
-      );
+        float contour = rtLine(vWPos.y * 2.2, 1.2) * step(0.06, vWPos.y);
+        float major = rtLine(vWPos.y * 0.55, 1.5) * step(0.06, vWPos.y);
+        float gx = rtLine((vWPos.x / ${(16 * Math.cos((48 * Math.PI) / 180)).toFixed(5)} + 66.5) / 5.0, 1.0);
+        float gz = rtLine((48.0 - vWPos.z / 16.0) / 5.0, 1.0);
+        gl_FragColor.rgb += vec3(0.16, 0.62, 0.62) * (contour * 0.035 + major * 0.07);
+        gl_FragColor.rgb += vec3(0.35, 0.65, 0.75) * max(gx, gz) * 0.05;`,
+      )
+      .replace("#include <fog_fragment>", `#include <fog_fragment>\n${EDGE_FADE(bounds)}`);
   };
   const mesh = new THREE.Mesh(geometry, material);
-  mesh.receiveShadow = false;
-  return mesh;
+  return { mesh, bounds };
 }
 
-function buildLake() {
-  const outline = lakeOutline();
-  const shape = new THREE.Shape(outline.map(([x, z]) => new THREE.Vector2(x, -z)));
-  const geometry = new THREE.ShapeGeometry(shape, 8);
-  geometry.rotateX(-Math.PI / 2);
-  const material = new THREE.MeshStandardMaterial({
-    color: "#0e4257",
-    emissive: "#05202b",
-    metalness: 0.55,
-    roughness: 0.18,
-    transparent: true,
-    opacity: 0.94,
-  });
-  const lake = new THREE.Mesh(geometry, material);
-  lake.position.y = -0.02;
-  const shore = new THREE.LineLoop(
-    new THREE.BufferGeometry().setFromPoints(outline.map(([x, z]) => new THREE.Vector3(x, 0.0, z))),
-    new THREE.LineBasicMaterial({ color: "#3fb6c9", transparent: true, opacity: 0.55 }),
-  );
+/** Glowing outline of Kazakhstan, draped over the relief. */
+function buildBorder(geo, network) {
   const group = new THREE.Group();
-  group.add(lake, shore);
+  const material = new THREE.LineBasicMaterial({
+    color: new THREE.Color(0.45, 1.5, 1.6),
+    transparent: true,
+    opacity: 0.7,
+    toneMapped: false,
+  });
+  for (const ring of network.border) {
+    const pts = geo.polyline(ring, 0.25).map((p) => {
+      const [lat, lon] = geo.unproject(p.x, p.z);
+      return new THREE.Vector3(p.x, Math.max(0.05, geo.groundAt(lat, lon)) + 0.12, p.z);
+    });
+    group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), material));
+  }
   return group;
 }
 
+/** GLSL that fades a fragment into the fog colour near the map edges (needs vWPos). */
+const EDGE_FADE = (b) => `
+  float rtEdge = clamp(min(min(vWPos.x - (${b.xMin.toFixed(2)}), (${b.xMax.toFixed(2)}) - vWPos.x), min(vWPos.z - (${b.zMin.toFixed(2)}), (${b.zMax.toFixed(2)}) - vWPos.z)) / 34.0, 0.0, 1.0);
+  gl_FragColor.rgb = mix(fogColor, gl_FragColor.rgb, rtEdge * rtEdge);`;
+
+function buildWater(bounds) {
+  const w = bounds.xMax - bounds.xMin;
+  const d = bounds.zMax - bounds.zMin;
+  const geometry = new THREE.PlaneGeometry(w, d);
+  geometry.rotateX(-Math.PI / 2);
+  const material = new THREE.MeshStandardMaterial({
+    color: "#0f3f55",
+    emissive: "#04202b",
+    metalness: 0.55,
+    roughness: 0.22,
+  });
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;")
+      .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;")
+      .replace("#include <fog_fragment>", `#include <fog_fragment>\n${EDGE_FADE(bounds)}`);
+  };
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set((bounds.xMin + bounds.xMax) / 2, -0.12, (bounds.zMin + bounds.zMax) / 2);
+  return mesh;
+}
+
 function buildSky() {
-  const geometry = new THREE.SphereGeometry(700, 32, 16);
+  const geometry = new THREE.SphereGeometry(1100, 32, 16);
   const material = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
@@ -162,28 +205,22 @@ function buildSky() {
 function buildStars() {
   const count = 1800;
   const positions = new Float32Array(count * 3);
-  const colors = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) {
-    const u = Math.random();
-    const v = Math.random() * 0.9 + 0.08;
-    const theta = u * Math.PI * 2;
-    const phi = Math.acos(v);
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(Math.random() * 0.9 + 0.08);
     positions.set(
-      [Math.sin(phi) * Math.cos(theta) * 600, Math.cos(phi) * 600, Math.sin(phi) * Math.sin(theta) * 600],
+      [Math.sin(phi) * Math.cos(theta) * 900, Math.cos(phi) * 900, Math.sin(phi) * Math.sin(theta) * 900],
       i * 3,
     );
-    const b = 0.35 + Math.random() * 0.65;
-    colors.set([b * 0.85, b * 0.92, b], i * 3);
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
   return new THREE.Points(
     geometry,
     new THREE.PointsMaterial({
       size: 1.6,
       sizeAttenuation: false,
-      vertexColors: true,
+      color: "#dbe8ff",
       fog: false,
       transparent: true,
       opacity: 0.9,
@@ -192,23 +229,24 @@ function buildStars() {
   );
 }
 
-function buildCityLights(route) {
+function buildCityLights(geo, stations) {
   const positions = [];
   const colors = [];
   const warm = new THREE.Color("#ffc47a");
   const white = new THREE.Color("#dff3ff");
   const c = new THREE.Color();
-  for (const station of route.stations) {
-    if (!station.city) continue;
-    const n = Math.round(40 + station.city * 520);
-    const spread = 0.25 + station.city * 1.1;
+  for (const station of stations) {
+    const weight = station.major ? 1 : 0.25;
+    const n = Math.round(30 + weight * 360);
+    const spread = 0.35 + weight * 1.1;
+    const [sx, sz] = geo.project(station.lat, station.lon);
     for (let i = 0; i < n; i++) {
       const r = spread * Math.sqrt(-2 * Math.log(Math.random() + 1e-6)) * 0.6;
       const a = Math.random() * Math.PI * 2;
-      const x = station.position.x + Math.cos(a) * r;
-      const z = station.position.z + Math.sin(a) * r;
-      const [lat, lon] = unproject(x, z);
-      positions.push(x, Math.max(naturalHeight(lat, lon), station.position.y - 0.08) + 0.05, z);
+      const x = sx + Math.cos(a) * r;
+      const z = sz + Math.sin(a) * r;
+      const [lat, lon] = geo.unproject(x, z);
+      positions.push(x, Math.max(0.04, geo.groundAt(lat, lon)) + 0.05, z);
       c.copy(warm)
         .lerp(white, Math.random() * 0.35)
         .multiplyScalar(0.7 + Math.random() * 0.9);
@@ -221,7 +259,7 @@ function buildCityLights(route) {
   return new THREE.Points(
     geometry,
     new THREE.PointsMaterial({
-      size: 0.1,
+      size: 0.12,
       map: DOT,
       vertexColors: true,
       transparent: true,
@@ -232,16 +270,45 @@ function buildCityLights(route) {
   );
 }
 
-export function createWorld(scene, route) {
-  scene.background = BG;
-  scene.fog = new THREE.FogExp2(BG, 0.0042);
+/**
+ * Static world plus a day/night control: `setDaylight(0..1)` blends sky,
+ * lights and fog between night (0) and day (1) for the scenario clock.
+ */
+export function createWorld(scene, geo, network) {
+  const fogNight = BG.clone();
+  const fogDay = new THREE.Color("#3d6178");
+  scene.background = BG.clone();
+  scene.fog = new THREE.FogExp2(BG.clone(), 0.0022);
 
   const hemi = new THREE.HemisphereLight("#7fa6cc", "#10171b", 1.9);
-  const moon = new THREE.DirectionalLight("#b8d2ff", 3.0);
-  moon.position.set(-60, 90, -40);
+  const sun = new THREE.DirectionalLight("#b8d2ff", 3.0);
+  sun.position.set(-120, 160, -60);
   const fill = new THREE.DirectionalLight("#3fd0c0", 0.35);
-  fill.position.set(80, 30, 70);
-  scene.add(hemi, moon, fill);
+  fill.position.set(160, 50, 120);
+  scene.add(hemi, sun, fill);
 
-  scene.add(buildTerrain(route), buildLake(), buildSky(), buildStars(), buildCityLights(route));
+  const terrain = buildTerrain(geo, network);
+  const sky = buildSky();
+  const stars = buildStars();
+  const cities = buildCityLights(geo, network.stations);
+  scene.add(terrain.mesh, buildWater(terrain.bounds), buildBorder(geo, network), sky, stars, cities);
+
+  const skyNight = { top: new THREE.Color("#020910"), horizon: new THREE.Color("#0f2e3b") };
+  const skyDay = { top: new THREE.Color("#1f4f7d"), horizon: new THREE.Color("#6f97b3") };
+  return {
+    bounds: terrain.bounds,
+    setDaylight(day) {
+      const d = THREE.MathUtils.clamp(day, 0, 1);
+      sky.material.uniforms.uTop.value.copy(skyNight.top).lerp(skyDay.top, d);
+      sky.material.uniforms.uHorizon.value.copy(skyNight.horizon).lerp(skyDay.horizon, d);
+      scene.fog.color.copy(fogNight).lerp(fogDay, d);
+      scene.background.copy(scene.fog.color);
+      hemi.intensity = 2.5 + d * 0.5;
+      hemi.color.set(d > 0.5 ? "#cfe3ff" : "#7fa6cc");
+      sun.intensity = 3.5 + d * 1.2;
+      sun.color.set(d > 0.5 ? "#fff1dc" : "#b8d2ff");
+      stars.material.opacity = 0.9 * (1 - d);
+      cities.material.opacity = 1 - d * 0.85;
+    },
+  };
 }

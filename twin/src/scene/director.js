@@ -13,7 +13,7 @@ export function createDirector(camera, dom) {
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.minDistance = 0.3;
-  controls.maxDistance = 330;
+  controls.maxDistance = 1100;
   controls.maxPolarAngle = 1.46;
   controls.screenSpacePanning = false;
   controls.zoomSpeed = 1.1;

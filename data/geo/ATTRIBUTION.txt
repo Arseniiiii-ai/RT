@@ -1,0 +1,11 @@
+RT network view: data sources and licences
+
+Relief: AWS Terrain Tiles (Terrarium encoding, zoom 5), https://registry.opendata.aws/terrain-tiles/
+  Includes data from SRTM, GMTED2010, ETOPO1 and other public sources (Mapzen terrain attribution).
+Borders, lakes, rail lines: Natural Earth 1:10m vectors, public domain, https://www.naturalearthdata.com/
+  Rail lines are smoothed and simplified for display. The "electric" attribute is not filled for Kazakhstan
+  and is not shown.
+Weather: Open-Meteo forecast API and ERA5 archive API, CC BY 4.0, https://open-meteo.com/
+  Forecast retrieved 2026-11-30. Archive: 9-13 March 2026.
+Station coordinates: approximate settlement coordinates (data/geo/stations.json), not official KTZ data.
+Train numbers, schedules, consists: KTZ and press publications listed per train in data/network/trains.json.

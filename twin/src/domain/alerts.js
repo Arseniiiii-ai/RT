@@ -41,7 +41,7 @@ function exceedanceFrames(telemetry, position) {
   if (!telemetry.binding(position)) return [];
   const out = [];
   for (let i = 0; i < telemetry.frameCount; i++) {
-    if (telemetry.reading(position, i).absDeviation >= THRESHOLD_C) out.push(i);
+    if ((telemetry.reading(position, i)?.absDeviation ?? 0) >= THRESHOLD_C) out.push(i);
   }
   return out;
 }
@@ -74,7 +74,7 @@ function currentRunMinutes(telemetry, position, i) {
   while (
     start > 0 &&
     telemetry.gapBeforeMinutes(start) === 0 &&
-    telemetry.reading(position, start - 1).absDeviation >= THRESHOLD_C
+    (telemetry.reading(position, start - 1)?.absDeviation ?? 0) >= THRESHOLD_C
   )
     start -= 1;
   return {
@@ -92,6 +92,20 @@ function currentRunMinutes(telemetry, position, i) {
 export function explain(telemetry, position, i) {
   const reading = telemetry.reading(position, i);
   const status = statusOf(reading);
+  if (!reading && telemetry.binding(position)) {
+    return {
+      status,
+      headline: "В этом шаге нет измерения",
+      facts: [
+        {
+          kind: "gap",
+          text: "Датчик за этой позицией закреплён, но в источнике нет строки на этот момент. RT показывает пропуск, а не последнее известное значение.",
+        },
+      ],
+      hypotheses: [],
+      action: { title: "Дождаться следующего измерения", text: "Если пропуски повторяются, проверить канал связи и бортовой регистратор." },
+    };
+  }
   if (!reading) {
     return {
       status,
@@ -107,7 +121,10 @@ export function explain(telemetry, position, i) {
     };
   }
 
-  const peers = telemetry.instrumentedPositions.filter((p) => p !== position).map((p) => telemetry.reading(p, i));
+  const peers = telemetry.instrumentedPositions
+    .filter((p) => p !== position)
+    .map((p) => telemetry.reading(p, i))
+    .filter(Boolean);
   const peerSupply = median(peers.map((p) => p.supply));
   const peerAbs = median(peers.map((p) => p.absDeviation));
   const supplyMin = Math.min(...peers.map((p) => p.supply));

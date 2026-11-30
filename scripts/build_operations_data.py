@@ -10,11 +10,17 @@ import gzip
 import json
 
 ROOT = Path(__file__).resolve().parents[1]
+# Train_1 is replayed at the same timestamps for a second train in the network view.
+# It was part of model training, so no forecast is shown for it, only measurements.
+OTHER_VEHICLES = ('Train_1',)
 observed = {}
+others = {vehicle: {} for vehicle in OTHER_VEHICLES}
 with gzip.open(ROOT / 'data/real/hvac_10min.csv.gz', 'rt', newline='') as stream:
     for row in csv.DictReader(stream):
         if row['vehicle'] == 'Train_3':
             observed[(row['timestamp_anonymous'], int(row['coach']))] = row
+        elif row['vehicle'] in others:
+            others[row['vehicle']][(row['timestamp_anonymous'], int(row['coach']))] = row
 
 frames = {}
 with gzip.open(ROOT / 'reports/hvac_test_predictions.csv.gz', 'rt', newline='') as stream:
@@ -58,6 +64,24 @@ out = {
         'threshold_meaning': 'illustrative comfort rule, not a failure label or operating standard',
     },
     'frames': timeline,
+    'other_vehicles': {
+        vehicle: [
+            [
+                None if (frame['time'], c) not in rows else {
+                    'coach': c,
+                    'interior': round(float(rows[(frame['time'], c)]['interior']), 2),
+                    'setpoint': round(float(rows[(frame['time'], c)]['setpoint']), 2),
+                    'outdoor': round(float(rows[(frame['time'], c)]['outdoor']), 2),
+                    'supply': round(float(rows[(frame['time'], c)]['supply']), 2),
+                    'signed_error': round(float(rows[(frame['time'], c)]['error']), 2),
+                    'abs_error': round(float(rows[(frame['time'], c)]['abs_error']), 2),
+                }
+                for c in range(1, 7)
+            ]
+            for frame in timeline
+        ]
+        for vehicle, rows in others.items()
+    },
 }
 (ROOT / 'dist/operations-real.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
 print(f"Built {len(timeline)} real replay frames for six coaches, including position 24; 18 positions remain uninstrumented")

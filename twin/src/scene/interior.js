@@ -119,7 +119,17 @@ export function createInterior() {
     return pin;
   });
 
-  group.add(floor, seats, ...walls, unit, fan, duct, heat, air, ...pins);
+  // Generator cars carry diesel generator sets instead of seats.
+  const machineMat = new THREE.MeshStandardMaterial({ color: "#59646b", metalness: 0.7, roughness: 0.4, emissive: "#121a1e" });
+  const machines = new THREE.Group();
+  for (const x of [-0.15, 0.12]) {
+    const block = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.08, 0.075), machineMat);
+    block.position.set(x, CAR.base + 0.05, 0);
+    machines.add(block);
+  }
+  machines.visible = false;
+
+  group.add(floor, seats, machines, ...walls, unit, fan, duct, heat, air, ...pins);
 
   const cool = new THREE.Color("#5ec8ff");
   const warm = new THREE.Color("#ff8a3d");
@@ -128,8 +138,13 @@ export function createInterior() {
 
   return {
     group,
-    attachTo(parent) {
+    /** Attach to a car group, scaled to that car (Talgo cars are shorter and lower). */
+    attachTo(parent, { dims = CAR, type = "scenario" } = {}) {
       if (group.parent !== parent) parent.add(group);
+      group.scale.set(dims.len / CAR.len, dims.h / CAR.h, 1);
+      const machine = type === "generator";
+      seats.visible = !machine && type !== "restaurant";
+      machines.visible = machine;
       group.visible = true;
     },
     hide() {
