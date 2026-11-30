@@ -1,0 +1,15 @@
+{
+  "name": "rt-twin",
+  "private": true,
+  "version": "1.0.0",
+  "description": "RT 3D digital twin of passenger trip No. 3/4 (Rail Innovation 1.2)",
+  "type": "module",
+  "scripts": {
+    "build:twin": "esbuild twin/src/main.js --bundle --minify --format=iife --target=es2020 --outfile=dist/twin.js",
+    "build": "python3 scripts/build.py"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.0",
+    "three": "0.170.0"
+  }
+}
