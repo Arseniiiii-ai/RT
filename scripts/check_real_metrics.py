@@ -50,6 +50,14 @@ assert int(registry.year.notna().sum())==audit['passenger_with_build_year']
 assert int(registry.max_speed_kmh.notna().sum())==audit['passenger_with_speed']
 assert ((registry.loc[registry.year.notna(),'age_at_snapshot_years']+registry.loc[registry.year.notna(),'year'])==2022).all()
 
+operations=json.loads((ROOT/'dist/operations-real.json').read_text())
+assert operations['scenario']['composition_positions']==24
+assert operations['scenario']['instrumented_positions']==6
+assert len(operations['frames'])==213
+assert all(len(frame['coaches'])==6 for frame in operations['frames'])
+assert operations['frames'][14]['time']=='08-10 08:00'
+assert abs(operations['frames'][14]['coaches'][2]['abs_error']-3.38)<1e-9
+
 manifest=json.loads((ROOT/'data/real/source_manifest.json').read_text())
 if args.raw_dir.exists():
     for name,spec in manifest['sources'].items():
