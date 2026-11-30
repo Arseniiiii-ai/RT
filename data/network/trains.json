@@ -123,6 +123,19 @@
           "ru": "Второй состав №3/4. Составность не опубликована, показан тот же сценарий из 24 позиций.",
           "en": "Second set of No. 3/4. Consist not published, the same 24-position scenario is shown."
         }
+      },
+      "telemetry": {
+        "vehicle": "Train_2",
+        "window": "Train_2#1",
+        "positions": {
+          "1": 1,
+          "2": 6,
+          "3": 10,
+          "4": 15,
+          "5": 19,
+          "6": 24
+        },
+        "forecast": false
       }
     },
     {
@@ -172,13 +185,14 @@
       },
       "telemetry": {
         "vehicle": "Train_1",
+        "window": "Train_1#1",
         "positions": {
-          "1": 3,
-          "2": 4,
-          "3": 5,
+          "1": 2,
+          "2": 3,
+          "3": 6,
           "4": 8,
-          "5": 9,
-          "6": 10
+          "5": 11,
+          "6": 12
         },
         "forecast": false
       }
@@ -216,6 +230,19 @@
           "ru": "Опубликовано: 9 пассажирских вагонов, купе и плацкарт; вагон №4 женский. Распределение типов не указано.",
           "en": "Published: 9 passenger cars, compartment and open sleeper; car No. 4 is women-only. The split by type is not given."
         }
+      },
+      "telemetry": {
+        "vehicle": "Train_2",
+        "window": "Train_2#2",
+        "positions": {
+          "1": 1,
+          "2": 3,
+          "3": 4,
+          "4": 6,
+          "5": 7,
+          "6": 9
+        },
+        "forecast": false
       }
     },
     {
@@ -246,6 +273,19 @@
           "ru": "Опубликовано: 9 пассажирских вагонов; вагон №4 женский.",
           "en": "Published: 9 passenger cars; car No. 4 is women-only."
         }
+      },
+      "telemetry": {
+        "vehicle": "Train_1",
+        "window": "Train_1#2",
+        "positions": {
+          "1": 1,
+          "2": 3,
+          "3": 4,
+          "4": 6,
+          "5": 7,
+          "6": 9
+        },
+        "forecast": false
       }
     },
     {
@@ -295,6 +335,19 @@
           "en": "Published: 4 compartment, 4 open sleeper and a restaurant car, 331 seats. Car order is not given."
         },
         "source": "https://rail-news.kz/ru/passenger-transportation/25327-ktz-obnovilo-sostav-poezda-mangystau-semei-novymi-vagonami.html"
+      },
+      "telemetry": {
+        "vehicle": "Train_3",
+        "window": "Train_3#1",
+        "positions": {
+          "1": 1,
+          "2": 3,
+          "3": 4,
+          "4": 6,
+          "5": 7,
+          "6": 9
+        },
+        "forecast": false
       }
     },
     {
@@ -323,6 +376,19 @@
           "ru": "Тальго. Число вагонов в источнике не указано, 16 позиций показаны как сценарий.",
           "en": "Talgo. Number of cars not given in the source, 16 positions shown as a scenario."
         }
+      },
+      "telemetry": {
+        "vehicle": "Train_2",
+        "window": "Train_2#3",
+        "positions": {
+          "1": 1,
+          "2": 4,
+          "3": 7,
+          "4": 10,
+          "5": 13,
+          "6": 16
+        },
+        "forecast": false
       }
     },
     {
@@ -351,6 +417,19 @@
           "ru": "Тальго. Число вагонов в источнике не указано, 16 позиций показаны как сценарий.",
           "en": "Talgo. Number of cars not given in the source, 16 positions shown as a scenario."
         }
+      },
+      "telemetry": {
+        "vehicle": "Train_1",
+        "window": "Train_1#3",
+        "positions": {
+          "1": 1,
+          "2": 4,
+          "3": 7,
+          "4": 10,
+          "5": 13,
+          "6": 16
+        },
+        "forecast": false
       }
     }
   ]

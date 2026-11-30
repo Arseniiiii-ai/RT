@@ -15,6 +15,7 @@ export const STATUS = {
   alert: { icon: "!", rank: 3, color: "#ff5a5c", flagged: true, get label() { return t("status.alert"); } },
   forecast: { icon: "↗", rank: 2, color: "#ffb02e", flagged: true, get label() { return t("status.forecast"); } },
   ok: { icon: "✓", rank: 1, color: "#3ddbc4", flagged: false, get label() { return t("status.ok"); } },
+  estimate: { icon: "≈", rank: 0, color: "#6fb3c2", flagged: false, get label() { return t("status.estimate"); } },
   nodata: { icon: "∅", rank: 0, color: "#56646b", flagged: false, get label() { return t("status.nodata"); } },
 };
 

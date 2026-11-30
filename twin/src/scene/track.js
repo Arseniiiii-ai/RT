@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { UV_VERTEX, beamMaterial } from "./materials.js";
 
 const UP = new THREE.Vector3(0, 1, 0);
+/** Distance between track centres (world units; the map is not to scale, trains are drawn enlarged). */
+const MAIN2 = 0.27;
 
 /**
  * Append a flat ribbon for a polyline to shared arrays.
@@ -53,33 +55,87 @@ function buildNetwork(geo, network) {
   const rails = empty();
   const glowKz = empty();
   const glowForeign = empty();
+  const platforms = empty();
   const sleeperFrames = [];
   const tangent = new THREE.Vector3();
+  const addSleepers = (pts, offset = 0) => {
+    const side = new THREE.Vector3();
+    for (let i = 0; i < pts.length - 1; i++) {
+      tangent.subVectors(pts[i + 1], pts[i]);
+      const len = tangent.length();
+      tangent.setY(0).normalize();
+      side.crossVectors(UP, tangent).normalize().multiplyScalar(offset);
+      for (let d = 0; d < len; d += 0.075) {
+        sleeperFrames.push(
+          pts[i]
+            .clone()
+            .addScaledVector(tangent, d)
+            .add(side)
+            .setY(pts[i].y + ((pts[i + 1].y - pts[i].y) * d) / len - 0.004),
+          tangent.clone(),
+        );
+      }
+    }
+  };
+  const addTrack = (pts, offset) => {
+    appendRibbon(bed, pts, 0.24, offset, -0.045);
+    appendRibbon(rails, pts, 0.012, offset - 0.034, 0.004);
+    appendRibbon(rails, pts, 0.012, offset + 0.034, 0.004);
+    addSleepers(pts, offset);
+  };
+
+  // Passenger corridors (lines the scheduled trains use) get a second main track.
+  // Lines are oriented west to east (or south to north) so the second track stays on one side.
+  const key = ([lon, lat]) => `${Math.round(lon * 20)},${Math.round(lat * 20)}`;
+  const corridor = new Set(network.routes.flatMap((r) => r.coords.map(key)));
+  const mains = [];
   for (const line of network.rails) {
-    const pts = geo.polyline(line.coords, 0.16);
+    let coords = line.coords;
+    const [a0, b0] = [coords[0], coords[coords.length - 1]];
+    const ew = Math.abs(b0[0] - a0[0]) >= Math.abs(b0[1] - a0[1]);
+    if ((ew && b0[0] < a0[0]) || (!ew && b0[1] < a0[1])) coords = [...coords].reverse();
+    const pts = geo.polyline(coords, 0.16);
     if (pts.length < 2) continue;
-    const mid = line.coords[Math.floor(line.coords.length / 2)];
+    const mid = coords[Math.floor(coords.length / 2)];
     const inKz = geo.regionAt(mid[1], mid[0]) === 2;
     appendRibbon(bed, pts, 0.24, 0, -0.045);
     appendRibbon(rails, pts, 0.012, -0.034, 0.004);
     appendRibbon(rails, pts, 0.012, 0.034, 0.004);
     appendRibbon(inKz ? glowKz : glowForeign, pts, 0.6, 0, 0.01);
-    if (inKz) {
-      for (let i = 0; i < pts.length - 1; i++) {
-        tangent.subVectors(pts[i + 1], pts[i]);
-        const len = tangent.length();
-        tangent.setY(0).normalize();
-        for (let d = 0; d < len; d += 0.075) {
-          sleeperFrames.push(
-            pts[i]
-              .clone()
-              .addScaledVector(tangent, d)
-              .setY(pts[i].y + ((pts[i + 1].y - pts[i].y) * d) / len - 0.004),
-            tangent.clone(),
-          );
-        }
+    if (inKz) addSleepers(pts);
+    const share = coords.filter((c) => corridor.has(key(c))).length / coords.length;
+    if (inKz && share >= 0.5) {
+      addTrack(pts, MAIN2);
+      mains.push(pts);
+    }
+  }
+
+  // Station yards: two more tracks and a platform along the main line at every station.
+  for (const station of network.stations) {
+    const [sx, sz] = geo.project(station.lat, station.lon);
+    let best = null;
+    for (const pts of mains) {
+      for (let i = 0; i < pts.length; i++) {
+        const d = (pts[i].x - sx) ** 2 + (pts[i].z - sz) ** 2;
+        if (!best || d < best.d) best = { d, pts, i };
       }
     }
+    if (!best || best.d > 0.6) continue;
+    const half = station.major ? 1.6 : 0.8;
+    const run = [best.pts[best.i]];
+    for (const dir of [-1, 1]) {
+      let acc = 0;
+      for (let k = best.i + dir; k >= 0 && k < best.pts.length && acc < half; k += dir) {
+        acc += best.pts[k].distanceTo(best.pts[k - dir]);
+        if (dir < 0) run.unshift(best.pts[k]);
+        else run.push(best.pts[k]);
+      }
+    }
+    if (run.length < 2) continue;
+    addTrack(run, -MAIN2);
+    addTrack(run, MAIN2 * 2);
+    if (station.major) addTrack(run, -MAIN2 * 2);
+    appendRibbon(platforms, run, 0.13, -MAIN2 * 1.5, 0.03);
   }
   const group = new THREE.Group();
   group.add(
@@ -98,6 +154,12 @@ function buildNetwork(geo, network) {
         emissive: "#1a2a30",
         side: THREE.DoubleSide,
       }),
+    ),
+  );
+  group.add(
+    new THREE.Mesh(
+      toGeometry(platforms),
+      new THREE.MeshStandardMaterial({ color: "#9aa3a6", roughness: 0.9, side: THREE.DoubleSide }),
     ),
   );
   const count = sleeperFrames.length / 2;

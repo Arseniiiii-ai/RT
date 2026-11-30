@@ -25,7 +25,7 @@ const PULSE = {
   alert: { stripe: [1.4, 2.2], beam: [0.55, 0.45], ringRate: 0.8, ringGrow: 2.2, ringOpacity: 0.85 },
   forecast: { stripe: [1.2, 1.0], beam: [0.4, 0.25], ringRate: 0.5, ringGrow: 1.6, ringOpacity: 0.6 },
 };
-const STEADY = { ok: 1.3, nodata: 0.7 };
+const STEADY = { ok: 1.3, estimate: 0.85, nodata: 0.7 };
 
 function windowsGeometry(len, rows, y, w, tall = false) {
   if (!rows) return null;

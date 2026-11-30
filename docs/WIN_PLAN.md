@@ -66,7 +66,7 @@ Each slide: at most 5 lines. In the twin, the **▶ Показ** button (or Page
 2. Click it: the camera flies to train №3/4, car 03.
 3. Alarm: setpoint, supply air, 30-minute forecast, hypothesis «не диагноз».
 4. «Зафиксировать проверку»: record appears in the journal.
-5. Car 24: jump to its real measured exceedance. Car 23: honest «нет телеметрии».
+5. Car 24: jump to its real measured exceedance. Car 23: virtual sensor «оценка», checked on real cars (say the MAE out loud).
 6. Weather «Буран 10.03.2026»: storm risk along the route.
 7. Allocation plan: next Stadler block goes to the route with the highest risk times revenue.
 8. Switch to ҚАЗ.

@@ -16,6 +16,7 @@ import { sourceLabel, durationLabel } from "./domain/time.js";
 import { WEATHER_MODES } from "./domain/weather.js";
 import { createFleet, economics, NODES, NODE_ICON, BLOCK, RISK_HIGH, riskLevel } from "./domain/fleet.js";
 import { deviationChart } from "./ui/chart.js";
+import { createVirtualSensors } from "./domain/virtual.js";
 import { LANGS, t, tp, L, getLang, setLang, onLang } from "./i18n.js";
 
 const $ = (id) => document.getElementById(id);
@@ -59,6 +60,7 @@ function ctx(id) {
     label: new Map(cars.map((car) => [car.position, car.label])),
     car: new Map(cars.map((car) => [car.position, car])),
     runs: new Map(),
+    virt: createVirtualSensors(tel, cars),
     worstAt: Array.from({ length: N }, (_, i) =>
       tel.instrumentedPositions
         .map((p) => statusOf(tel.reading(p, i)))
@@ -69,6 +71,8 @@ function ctx(id) {
   return c;
 }
 const telemetryTrains = TRAINS.filter((x) => x.telemetry.instrumentedPositions.length);
+/** Cars covered by the virtual sensor across the network (cars without sensors, except generator cars). */
+const ESTIMATED = TRAINS.reduce((sum, x) => sum + ctx(x.id).positions.filter((p) => ctx(x.id).virt.covers(p)).length, 0);
 
 const state = {
   t: 14,
@@ -101,9 +105,15 @@ const runsOf = (id, p) => {
   if (!c.runs.has(p)) c.runs.set(p, exceedanceRuns(c.tel, p));
   return c.runs.get(p);
 };
+/** Measured status, or "estimate" where the virtual sensor covers a car without sensors. */
+const statusAt = (c, p, i) => {
+  const r = c.tel.reading(p, i);
+  if (r) return statusOf(r);
+  return !c.tel.binding(p) && c.virt.estimate(p, i) ? "estimate" : "nodata";
+};
 const statusesAt = (id, i) => {
   const c = ctx(id);
-  return new Map(c.positions.map((p) => [p, statusOf(c.tel.reading(p, i))]));
+  return new Map(c.positions.map((p) => [p, statusAt(c, p, i)]));
 };
 const flaggedAt = (id, i, statuses = statusesAt(id, i)) => {
   const c = ctx(id);
@@ -198,11 +208,7 @@ async function bootStage() {
     window.addEventListener("resize", updateInsets);
     renderFrame(true);
     document.body.classList.add("has-3d");
-    if (!reducedMotion) {
-      setTimeout(() => {
-        if (!state.userCamera && state.view === "network" && state.demo < 0) setView("train");
-      }, 2600);
-    }
+    playIntro();
   } catch (error) {
     console.error(error);
     $("fallback").hidden = false;
@@ -351,8 +357,8 @@ function renderFleet() {
       k.high ? "warn" : "",
     ) +
     tile(k.detachments, t("kpi.detach"), t("kpi.detach.sub"), "scenario") +
-    tile(k.kmPerDay.toLocaleString("ru-RU"), t("kpi.km"), t("kpi.km.sub"), "measured") +
-    tile(`${k.measured}/${k.total}`, t("kpi.tel"), t("kpi.tel.sub", { n: k.measured, total: k.total }), "measured");
+    tile(k.kmPerDay.toLocaleString("ru-RU"), t("kpi.km"), t("kpi.km.sub"), "schedule") +
+    tile(`${k.measured + ESTIMATED}/${k.total}`, t("kpi.data"), t("kpi.data.sub", { n: k.measured, e: ESTIMATED }), "measured");
   document
     .querySelectorAll("[data-node]")
     .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.node === state.node)));
@@ -504,7 +510,7 @@ function renderTrains() {
     const alerts = flagged.filter((f) => f.st === "alert");
     const wx = weatherAtTrain(x.id, ms);
     const tel = x.telemetry.instrumentedPositions.length
-      ? `<span class="tr-chip tel">${esc(t("chip.sensors", { n: x.telemetry.instrumentedPositions.length, total: c.cars.length }))}</span>`
+      ? `<span class="tr-chip tel">${esc(t("chip.sensors", { n: x.telemetry.instrumentedPositions.length, total: c.cars.length }))}</span><span class="tr-chip est">${esc(t("chip.estimated", { n: c.positions.filter((p) => c.virt.covers(p)).length }))}</span>`
       : `<span class="tr-chip none">${esc(t("telemetry.none"))}</span>`;
     return `<li><button type="button" class="train-item${x.id === state.trainId ? " sel" : ""}${alerts.length ? " alert" : ""}" data-train="${x.id}">
       <span class="tr-no">${esc(x.spec.number)}</span>
@@ -535,7 +541,8 @@ function renderAlerts() {
   const silent = TRAINS.filter((x) => !x.telemetry.instrumentedPositions.length).length;
   $("alertsList").innerHTML =
     items.join("") +
-    `<li class="alert-nodata"><span class="ai-ico" aria-hidden="true">∅</span><span>${esc(t("alerts.silent", { n: silent, word: tp("word.train", silent) }))}</span></li>`;
+    (silent ? "" : `<li class="alert-nodata"><span class="ai-ico" aria-hidden="true">≈</span><span>${esc(t("alerts.estimates"))}</span></li>`) +
+    `<li class="alert-nodata"${silent ? "" : " hidden"}><span class="ai-ico" aria-hidden="true">∅</span><span>${esc(t("alerts.silent", { n: silent, word: tp("word.train", silent) }))}</span></li>`;
 }
 
 function wxLine(w) {
@@ -606,9 +613,10 @@ function renderConsist() {
   for (const cell of stripCells) {
     const st = statuses.get(cell.p);
     const r = c.tel.reading(cell.p, state.frame);
+    const est = st === "estimate" ? c.virt.estimate(cell.p, state.frame) : null;
     const selected = cell.p === state.selected;
     const type = c.car.get(cell.p).type;
-    const value = r ? `${fmt(r.interior)}°` : type === "generator" ? t("strip.generator") : t("strip.nodata");
+    const value = r ? `${fmt(r.interior)}°` : est ? `≈${fmt(est.interior)}°` : type === "generator" ? t("strip.generator") : t("strip.nodata");
     const key = `${st}|${selected}|${value}|${getLang()}`;
     if (key === cell.key) continue;
     cell.key = key;
@@ -619,7 +627,7 @@ function renderConsist() {
     cell.btn.setAttribute(
       "aria-label",
       t("strip.aria", { n: c.label.get(cell.p), type: typeLabel(type), status: STATUS[st].label }) +
-        (r ? t("strip.cabin", { t: fmtC(r.interior) }) : ""),
+        (r ? t("strip.cabin", { t: fmtC(r.interior) }) : est ? t("strip.cabin", { t: `≈${fmtC(est.interior)}` }) : ""),
     );
   }
 }
@@ -658,7 +666,8 @@ function renderCar() {
   const p = state.selected;
   const i = state.frame;
   const r = tel.reading(p, i);
-  const st = statusOf(r);
+  const st = statusAt(c, p, i);
+  const est = st === "estimate" ? c.virt.estimate(p, i) : null;
   const ex = explainAt(state.trainId, p, i);
   const car = c.car.get(p);
   const ms = nowMs();
@@ -672,13 +681,21 @@ function renderCar() {
 
   const trainLine = `<p class="car-train"><b>${esc(x.spec.number)} ${esc(trainName(x))}</b> · ${esc(typeLabel(car.type))}${car.women ? esc(t("car.women")) : ""}</p>`;
   const flagged = STATUS[st].flagged;
-  const doCard = `<div class="do-card ${st}">
+  const check = c.virt.accuracy();
+  const doCard = est
+    ? `<div class="do-card estimate">
+      <small>${esc(t("car.do"))}</small>
+      <b>${esc(t("est.action"))}</b>
+      <p class="do-head">${esc(t("est.head", { t: fmtC(est.interior), band: fmt(est.band), n: est.from }))}</p>
+      <p>${esc(t("est.action.text"))}</p>
+    </div>`
+    : `<div class="do-card ${st}">
       <small>${esc(t("car.do"))}</small>
       <b>${esc(ex.action.title)}</b>
       <p class="do-head">${esc(ex.headline)}</p>
       <p>${esc(ex.action.text)}</p>
       ${flagged && r ? `<button type="button" class="btn primary" id="fixCheck">${esc(t("action.fix"))}</button>` : ""}
-      ${!r && nearestInstrumented(p) != null ? `<button type="button" class="btn ghost" data-car="${nearestInstrumented(p)}">${esc(t("car.nearest", { n: c.label.get(nearestInstrumented(p)) }))}</button>` : ""}
+      ${!r && !est && nearestInstrumented(p) != null ? `<button type="button" class="btn ghost" data-car="${nearestInstrumented(p)}">${esc(t("car.nearest", { n: c.label.get(nearestInstrumented(p)) }))}</button>` : ""}
     </div>`;
   const wxCard = here.w
     ? `<div class="tw-wx lvl${wxLevel(here.risks)}">
@@ -718,7 +735,14 @@ function renderCar() {
     </details>`;
 
   let html = trainLine + doCard;
-  if (!r) {
+  if (est) {
+    html += `<div class="sensors">
+        ${SENSORS.map((s) => sensorCell(t(`sensor.${s}`), `≈${fmtC(est[s])}`, t("sensor.estimate"), "estimate")).join("")}
+        ${sensorCell(t("sensor.deviation"), `≈${signed(est.deviation)} °C`, `±${fmt(est.band)} °C`, "estimate")}
+        ${sensorCell(t("sensor.forecast"), "—", t("sensor.hidden"), "empty")}
+      </div>
+      ${check ? `<p class="est-check">${esc(t("est.check", { mae: fmt(check.mae, 2), base: fmt(check.baseline, 2), n: check.n }))}</p>` : ""}`;
+  } else if (!r) {
     html += `<div class="nodata-card"><div class="nd-big" aria-hidden="true">∅</div><div><b>${esc(binding ? t("car.nodatastep") : t("status.nodata"))}</b><p>${esc(ex.facts[0].text)}</p></div></div>
       <div class="sensors">${SENSORS.map((s) => sensorCell(t(`sensor.${s}`), "—", t("sensor.nosignal"), "empty")).join("")}${sensorCell(t("sensor.forecast"), "—", t("sensor.noforecast"), "empty")}</div>`;
   } else {
@@ -751,13 +775,15 @@ function renderCar() {
   $("carBody").innerHTML = html;
   if (open) $("carBody").querySelector("details.info").open = true;
   if (stage) {
-    stage.setInterior(r, st);
+    stage.setInterior(r ?? est, st);
     for (const s of SENSORS) {
       const pin = t(`sensor.${s}`).replace(/ \(.*\)$/, "");
       const value = r
         ? `<b>${fmtC(r[s])}</b><small>${esc(t("sensor.measured"))}</small>`
-        : `<b>${esc(t("sensor.nosignal"))}</b>`;
-      stage.setLabel(`pin-${s}`, `<span>${esc(pin)}</span>${value}`, `pin pin-${s} ${r ? st : "nodata"}`);
+        : est
+          ? `<b>≈${fmtC(est[s])}</b><small>${esc(t("sensor.estimate"))}</small>`
+          : `<b>${esc(t("sensor.nosignal"))}</b>`;
+      stage.setLabel(`pin-${s}`, `<span>${esc(pin)}</span>${value}`, `pin pin-${s} ${r || est ? st : "nodata"}`);
     }
   }
 }
@@ -1011,6 +1037,40 @@ onLang(() => {
   renderFrame(true);
   if (state.demo >= 0) renderDemo();
 });
+
+// ---------- opening: whole network first, then fly into the worst alarm ----------
+let introTimers = [];
+function stopIntro() {
+  introTimers.forEach(clearTimeout);
+  introTimers = [];
+  $("introBar").hidden = true;
+}
+function playIntro() {
+  const alerts = telemetryTrains.flatMap((x) => flaggedAt(x.id, state.frame)).filter((f) => f.st === "alert");
+  $("introHead").textContent = t("intro.head", {
+    cars: fleet.cars.length,
+    trains: TRAINS.length,
+    alerts: alerts.length,
+    word: tp("alarm.word", alerts.length),
+  });
+  $("introSub").textContent = t("intro.sub", { m: fleet.kpis(state.frame).measured, e: ESTIMATED });
+  $("introBar").hidden = false;
+  if (reducedMotion) {
+    introTimers.push(setTimeout(stopIntro, 6000));
+    return;
+  }
+  const top = alerts.find((f) => f.id === state.trainId) ?? alerts[0];
+  const step = (ms, fn) => introTimers.push(setTimeout(() => !state.userCamera && state.demo < 0 && fn(), ms));
+  step(2400, () => {
+    if (top) openCar(top.id, top.p, { fly: false, pause: false });
+    setView("train");
+  });
+  step(5200, () => setView("car"));
+  introTimers.push(setTimeout(() => ($("introBar").hidden = true), 7600));
+}
+["pointerdown", "keydown", "wheel"].forEach((type) =>
+  window.addEventListener(type, () => introTimers.length && stopIntro(), { capture: true, once: false }),
+);
 
 // ---------- demo mode (presentation path, one step per clicker press) ----------
 const firstRun = (trainId, p, after = 0) => {

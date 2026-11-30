@@ -17,6 +17,50 @@ export const MORE = {
   pause: { kk: "Кідірту", ru: "Пауза", en: "Pause" },
   "car.yearhidden": { kk: " (жыл жасырылған)", ru: " (год скрыт)", en: " (year hidden)" },
 
+  "status.estimate": { kk: "Көршілер бойынша бағалау", ru: "Оценка по соседям", en: "Estimated from neighbours" },
+  "sensor.estimate": { kk: "бағалау", ru: "оценка", en: "estimate" },
+  "chip.estimated": { kk: "бағалау: {n}", ru: "оценка: {n}", en: "estimated: {n}" },
+  "kpi.data": { kk: "Деректері бар вагондар", ru: "Вагоны с данными", en: "Cars with data" },
+  "kpi.data.sub": { kk: "{n} өлшенген · {e} бағалау", ru: "{n} измерено · {e} оценка", en: "{n} measured · {e} estimated" },
+  "rank.schedule": { kk: "кесте", ru: "расписание", en: "timetable" },
+  "alerts.estimates": {
+    kk: "Датчиксіз вагондар көршілер бойынша бағаланады. Бағалау дабыл көтермейді.",
+    ru: "Вагоны без датчиков оцениваются по соседним. Оценка тревогу не поднимает.",
+    en: "Cars without sensors are estimated from their neighbours. An estimate never raises an alert.",
+  },
+  "est.action": { kk: "Бағалау бойынша бақылау", ru: "Наблюдать по оценке", en: "Watch the estimate" },
+  "est.head": {
+    kk: "Салон ≈{t} ±{band} °C, датчиктері бар {n} вагон бойынша",
+    ru: "Салон ≈{t} ±{band} °C по {n} вагонам с датчиками",
+    en: "Cabin ≈{t} ±{band} °C from {n} cars with sensors",
+  },
+  "est.action.text": {
+    kk: "Бұл виртуалды датчик, өлшем емес. Ол дабыл көтермейді. Растау үшін осы вагонда датчик қажет.",
+    ru: "Это виртуальный датчик, не измерение. Он не поднимает тревогу. Чтобы подтвердить состояние, нужен датчик в этом вагоне.",
+    en: "This is a virtual sensor, not a measurement. It never raises an alert. A sensor in this car is needed to confirm.",
+  },
+  "est.check": {
+    kk: "Нақты вагондардағы тексеру: MAE {mae} °C, ал «салон = орнату» ережесінде {base} °C ({n} тексеру, датчигі бар вагондар кезекпен жасырылды).",
+    ru: "Проверка на реальных вагонах: MAE {mae} °C против {base} °C у правила «салон = уставка» ({n} проверок, вагоны с датчиками скрывались по одному).",
+    en: "Checked on real cars: MAE {mae} °C against {base} °C for the rule “cabin = setpoint” ({n} checks, each car with sensors hidden in turn).",
+  },
+  "forecast.window": {
+    kk: "Болжам көрсетілмейді: бұл терезе үшін модель болжамы жоқ, модель Train_3 жеке терезесінде тексерілген.",
+    ru: "Прогноз не показывается: для этого окна нет предсказаний модели, модель проверялась на отдельном окне Train_3.",
+    en: "No forecast: the model has no predictions for this window, it was evaluated on a separate Train_3 window.",
+  },
+
+  "intro.head": {
+    kk: "{cars} вагон · {trains} пойыз · қазір {alerts} {word}",
+    ru: "{cars} вагонов · {trains} поездов · {alerts} {word} сейчас",
+    en: "{cars} cars · {trains} trains · {alerts} {word} now",
+  },
+  "intro.sub": {
+    kk: "{m} вагон өлшенген, {e} бағаланған. Камера ең күрделі дабылға ұшады. Кез келген әрекет тоқтатады.",
+    ru: "{m} вагонов измерено, {e} оценено. Камера летит к самой серьёзной тревоге. Любое действие останавливает.",
+    en: "{m} cars measured, {e} estimated. The camera flies to the most serious alert. Any action stops it.",
+  },
+
   // --- fleet ---
   "fleet.note": {
     kk: "8 пойыздың барлық {n} вагоны. Датчигі бар кондиционер: өлшенген (NN4MSP). Басқа тораптар, жыл мен жүріс: сценарий, ҚТЖ тізілімі қажет.",
@@ -274,11 +318,11 @@ export const MORE = {
     ru: "Вагон 24: переход к измеренному превышению в данных NN4MSP.",
     en: "Car 24: jump to a measured exceedance in the NN4MSP data.",
   },
-  "demo.6.t": { kk: "Адал «деректер жоқ»", ru: "Честное «нет данных»", en: "An honest “no data”" },
+  "demo.6.t": { kk: "Бағалау, ойдан шығару емес", ru: "Оценка, а не выдумка", en: "An estimate, not a guess" },
   "demo.6.x": {
-    kk: "23 вагонда датчик жоқ. RT мәндерді ойдан қоспайды.",
-    ru: "Вагон 23 без датчиков. RT не подставляет значения.",
-    en: "Car 23 has no sensors. RT does not invent values.",
+    kk: "23 вагонда датчик жоқ. RT салонды көрші вагондар бойынша бағалайды және оны «бағалау» деп белгілейді. Дәлдігі нақты вагондарда тексерілген.",
+    ru: "У вагона 23 нет датчиков. RT оценивает салон по соседним вагонам и подписывает «оценка». Точность проверена на реальных вагонах.",
+    en: "Car 23 has no sensors. RT estimates its cabin from neighbouring cars and labels it as an estimate. Accuracy is checked on real cars.",
   },
   "demo.7.t": { kk: "Бағыттағы ауа райы", ru: "Погода на маршруте", en: "Weather on the route" },
   "demo.7.x": {

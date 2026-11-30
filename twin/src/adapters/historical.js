@@ -13,17 +13,19 @@ const STEP = 10;
  * spec.forecast is true only for Train_3, the held-out test vehicle.
  */
 export function createHistoricalTelemetry(operations, spec) {
-  const frames = operations.frames;
+  // A train either replays the held-out Train_3 test window (with forecast) or its own
+  // real window of one NN4MSP vehicle (measurements only).
+  const window = spec.window ? operations.windows[spec.window] : null;
+  const frames = window ? window.frames : operations.frames;
   const vehicle = spec.vehicle;
   const positionToCoach = new Map(
     Object.entries(spec.positions).map(([coach, position]) => [Number(position), Number(coach)]),
   );
   const minutes = frames.map((frame) => parseSourceTime(frame.time));
   const rowAt = (i, coach) =>
-    vehicle === "Train_3"
+    window || vehicle === "Train_3"
       ? frames[i].coaches[coach - 1]
       : (operations.other_vehicles?.[vehicle]?.[i]?.[coach - 1] ?? null);
-
   // Readings are immutable history, so build each one once.
   const readings = new Map();
   for (const [position, coach] of positionToCoach) {
@@ -39,7 +41,7 @@ export function createHistoricalTelemetry(operations, spec) {
           supply: row.supply,
           deviation: row.signed_error,
           absDeviation: row.abs_error,
-          forecastAbsDeviation30m: spec.forecast ? row.forecast_abs_error_30m : null,
+          forecastAbsDeviation30m: spec.forecast ? (row.forecast_abs_error_30m ?? null) : null,
           measuredAt: frame.time,
         });
       }),
@@ -51,13 +53,15 @@ export function createHistoricalTelemetry(operations, spec) {
       kind: "historical-replay",
       name: "NN4MSP · Hitachi Rail STS",
       vehicle,
+      window: spec.window ?? null,
       sourceUrl: operations.scenario.telemetry_source,
       isKtz: false,
       stepMinutes: STEP,
       yearHidden: true,
       forecast: Boolean(spec.forecast),
       get forecastNote() {
-        return spec.forecast ? t("forecast.train3") : t("forecast.hidden", { vehicle });
+        if (spec.forecast) return t("forecast.train3");
+        return spec.window ? t("forecast.window") : t("forecast.hidden", { vehicle });
       },
     },
     frameCount: frames.length,
