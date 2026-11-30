@@ -110,6 +110,39 @@ def build_masks(cols, rows):
     return region, border
 
 
+def carve_rail_corridor(region, rails):
+    """Keep every grid node around a mapped railway dry.
+
+    The grid is 0.08 degrees and lake outlines are coarse, so tracks that run
+    along a shore (Balkhash at Saryshagan) would otherwise sit on water nodes
+    and the 3D train would look like it crosses the lake. Each node of the
+    cells a rail passes through, plus a one-cell margin, becomes land. Its
+    value is taken from the nearest land neighbours (Kazakhstan or foreign).
+    """
+    cols, rows = region.size
+    px = region.load()
+    wet = set()
+    for line in rails:
+        for (x0, y0), (x1, y1) in zip(line, line[1:]):
+            n = max(1, int(max(abs(x1 - x0), abs(y1 - y0)) / 0.02))
+            for k in range(n + 1):
+                c, r = to_px(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n)
+                for dc in (-1, 0, 1, 2):
+                    for dr in (-1, 0, 1, 2):
+                        cc, rr = int(c) + dc, int(r) + dr
+                        if 0 <= cc < cols and 0 <= rr < rows and px[cc, rr] == 0:
+                            wet.add((cc, rr))
+    for cc, rr in wet:
+        near = [
+            px[cc + dc, rr + dr]
+            for dc in range(-3, 4)
+            for dr in range(-3, 4)
+            if 0 <= cc + dc < cols and 0 <= rr + dr < rows and px[cc + dc, rr + dr] in (1, 2)
+        ]
+        px[cc, rr] = max(set(near), key=near.count) if near else 2
+    return len(wet)
+
+
 def build_heights(cols, rows):
     """Elevation in metres per grid node, bilinear from Terrarium tiles (Web Mercator)."""
     n = 2**ZOOM
@@ -296,9 +329,10 @@ def main():
     cols, rows = grid_shape()
     region, border = build_masks(cols, rows)
     heights = build_heights(cols, rows)
+    rails = build_rails()
+    print(f"rail corridor: {carve_rail_corridor(region, [r['coords'] for r in rails])} water nodes made dry")
     region_bytes = region.tobytes()
     height_bytes = b"".join(int(h).to_bytes(2, "little", signed=True) for h in heights)
-    rails = build_rails()
     nodes, adj = build_graph(rails)
     stations = json.loads((ROOT / "data/geo/stations.json").read_text())["stations"]
     by_id = {s["id"]: s for s in stations}
