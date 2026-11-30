@@ -1,8 +1,8 @@
 """Join saved held-out predictions to real contemporaneous HVAC measurements.
 
-The UI shows six actual NN4MSP coaches inside a 24-position interface scenario.
-The remaining positions deliberately have no telemetry. It does not claim that
-these coaches ran together with a Kazakhstan train.
+The UI places six actual NN4MSP coaches at selected positions in a 24-position
+interface scenario, including position 24. Other positions have no telemetry.
+It does not claim that these coaches ran on the Kazakhstan route.
 """
 from pathlib import Path
 import csv
@@ -44,13 +44,14 @@ out = {
         'label': 'Демонстрационный рейс №3/4 Нұрлы жол — Алматы-2',
         'composition_positions': 24,
         'instrumented_positions': 6,
+        'source_coach_to_position': {'1': 1, '2': 2, '3': 3, '4': 12, '5': 18, '6': 24},
         'route_source': 'https://railways.kz/ru/news2026/s-5-noyabrya-otkryvaetsya-prodazha-biletov-na-poezda-stadler-po/',
         'gps_context_source': 'https://railways.kz/ru/news2026/passazhiry-mogut-sledit-za-dvizheniem-poezdov-v-rezhime-onlajn/',
         'telemetry_source': 'https://github.com/unina-sfere/NN4MSP',
         'meaning': '24 positions are an interface scenario, not verified actual consist size. '
                    'Route motion is schematic replay, not KTZ GPS. '
-                   'Only positions 1–6 contain historical real NN4MSP Train_3 coach measurements; '
-                   'the remaining positions have no telemetry. '
+                   'Positions 1, 2, 3, 12, 18 and 24 show historical real NN4MSP Train_3 coach measurements; '
+                   'other positions have no telemetry. Mapping source coach IDs to these positions is illustrative. '
                    'No claim that the source coaches operated on this Kazakhstan route.',
         'source_year': 'withheld by NN4MSP; month/day timestamps only',
         'temperature_alert_threshold_c': 2.0,
@@ -59,4 +60,4 @@ out = {
     'frames': timeline,
 }
 (ROOT / 'dist/operations-real.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
-print(f"Built {len(timeline)} real replay frames for six coaches; 18 positions remain uninstrumented")
+print(f"Built {len(timeline)} real replay frames for six coaches, including position 24; 18 positions remain uninstrumented")

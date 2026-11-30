@@ -1,6 +1,8 @@
 (() => {
   const frames = D.operations.frames;
   const threshold = D.operations.scenario.temperature_alert_threshold_c;
+  const sourceToPosition = D.operations.scenario.source_coach_to_position;
+  const positionToSource = Object.fromEntries(Object.entries(sourceToPosition).map(([coach, position]) => [position, Number(coach)]));
   const byId = id => document.getElementById(id);
   const safe = value => String(value ?? '—').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const degrees = value => `${Number(value).toFixed(1)} °C`;
@@ -15,7 +17,8 @@
   const tasks = [];
 
   function coachAt(position) {
-    return position <= 6 ? frames[frameIndex].coaches[position - 1] : null;
+    const sourceCoach = positionToSource[position];
+    return sourceCoach ? frames[frameIndex].coaches[sourceCoach - 1] : null;
   }
 
   function status(coach) {
@@ -55,7 +58,8 @@
     byId('opAlertCount').textContent = String(alerted.length).padStart(2, '0');
     byId('opAlertList').innerHTML = alerted.length ? alerted.map(coach => {
       const measured = status(coach) === 'alert';
-      return `<button type="button" class="op-alert-item" data-alert-wagon="${coach.coach}"><div class="op-alert-glyph ${measured ? '' : 'forecast'}">${measured ? '!' : '↗'}</div><div><strong>Вагон ${String(coach.coach).padStart(2,'0')} · ${measured ? 'температурное отклонение' : 'риск отклонения через 30 мин'}</strong><span>${measured ? 'Факт: ' + degrees(coach.abs_error) : 'Прогноз: ' + degrees(coach.forecast_abs_error_30m)}</span><small>NN4MSP Train_3 · ${safe(frames[frameIndex].time)} · не диагноз</small></div></button>`;
+      const position = sourceToPosition[String(coach.coach)];
+      return `<button type="button" class="op-alert-item" data-alert-wagon="${position}"><div class="op-alert-glyph ${measured ? '' : 'forecast'}">${measured ? '!' : '↗'}</div><div><strong>Вагон ${String(position).padStart(2,'0')} · ${measured ? 'температурное отклонение' : 'риск отклонения через 30 мин'}</strong><span>${measured ? 'Факт: ' + degrees(coach.abs_error) : 'Прогноз: ' + degrees(coach.forecast_abs_error_30m)}</span><small>NN4MSP Train_3 · ${safe(frames[frameIndex].time)} · не диагноз</small></div></button>`;
     }).join('') : '<div class="op-empty-alert">✓ Сейчас среди шести подключённых вагонов нет превышений выбранного порога.</div>';
     byId('opAlertList').querySelectorAll('[data-alert-wagon]').forEach(button => {
       button.addEventListener('click', () => selectWagon(Number(button.dataset.alertWagon), true));
@@ -97,7 +101,10 @@
       byId('opWagonDetail').innerHTML = interior + '<p class="op-detail-note">Позиция состава отображается в интерфейсе, но датчики для неё не подключены. RT не заполняет недостающие значения искусственно. Для эксплуатации нужен реальный wagon_id и поток телеметрии.</p>';
       return;
     }
-    byId('opWagonDetail').innerHTML = interior + `<div class="op-sensors"><div class="op-sensor"><span>Салон</span><strong>${degrees(coach.interior)}</strong><small>измерено</small></div><div class="op-sensor"><span>Уставка</span><strong>${degrees(coach.setpoint)}</strong><small>измерено</small></div><div class="op-sensor"><span>Снаружи</span><strong>${degrees(coach.outdoor)}</strong><small>измерено</small></div><div class="op-sensor"><span>Подача воздуха</span><strong>${degrees(coach.supply)}</strong><small>измерено</small></div></div><p class="op-detail-note">Отклонение сейчас: <b>${degrees(coach.abs_error)}</b>. Прогноз отклонения через 30 минут: <b>${degrees(coach.forecast_abs_error_30m)}</b>. Данные из реального исторического Train_3; связь с показанным маршрутом условная.</p>${sparkline(selectedWagon)}`;
+    const firstAlert = frames.findIndex(frame => frame.coaches[coach.coach - 1].abs_error >= threshold);
+    const jump = firstAlert >= 0 && firstAlert !== frameIndex ? `<button type="button" id="opShowWagonAlert" class="op-action-btn">Показать измеренную тревогу этого вагона →</button>` : '';
+    byId('opWagonDetail').innerHTML = interior + `<div class="op-sensors"><div class="op-sensor"><span>Салон</span><strong>${degrees(coach.interior)}</strong><small>измерено</small></div><div class="op-sensor"><span>Уставка</span><strong>${degrees(coach.setpoint)}</strong><small>измерено</small></div><div class="op-sensor"><span>Снаружи</span><strong>${degrees(coach.outdoor)}</strong><small>измерено</small></div><div class="op-sensor"><span>Подача воздуха</span><strong>${degrees(coach.supply)}</strong><small>измерено</small></div></div><p class="op-detail-note">Отклонение сейчас: <b>${degrees(coach.abs_error)}</b>. Прогноз отклонения через 30 минут: <b>${degrees(coach.forecast_abs_error_30m)}</b>. Данные из реального исторического Train_3, вагон источника ${coach.coach}; связь с показанным маршрутом и позицией условная.</p>${sparkline(coach.coach)}${jump}`;
+    byId('opShowWagonAlert')?.addEventListener('click', () => { frameIndex = firstAlert; render(true); });
   }
 
   function renderDecision() {
