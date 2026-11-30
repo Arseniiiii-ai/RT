@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="RT: 3D цифровой двойник пассажирского рейса №3/4 Нұрлы жол → Алматы-2. Replay реальных исторических измерений NN4MSP, объяснимые тревоги, демо-журнал проверок."
+    />
+    <title>RT · Рейс №3/4</title>
+    <style>
+      /*__CSS__*/
+    </style>
+  </head>
+  <body data-view="route" class="car-open">
+    <a class="skip" href="#carPanel">К панели вагона</a>
+    <div class="app">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="RT, цифровой двойник рейса"
+          ><span>RT</span><small>цифровой двойник</small></a
+        >
+        <div class="trip">
+          <span class="trip-no">Рейс №3/4</span>
+          <span class="trip-route">Нұрлы жол <span aria-hidden="true">→</span><span class="sr">до</span> Алматы-2</span>
+          <span class="trip-progress" aria-hidden="true"><i id="tripBar"></i></span>
+        </div>
+        <div
+          class="trip-clock"
+          title="Время по расписанию рейса в ускоренном воспроизведении. Не текущее время и не GPS."
+        >
+          <small>Время рейса · сценарий</small>
+          <b id="tripClock">13:10</b><span id="tripDay"></span>
+        </div>
+        <button type="button" class="alarm" id="alarmPill" aria-label="Открыть самый серьёзный вагон">
+          <b id="alarmCount">0</b><span><span id="alarmWord">тревог</span><small id="alarmSub">сейчас</small></span>
+        </button>
+        <div class="source" tabindex="0" aria-describedby="sourceTip">
+          <span class="dot replay" aria-hidden="true"></span>
+          <span><b>Исторический replay</b><small>NN4MSP · не данные КТЖ</small></span>
+          <div class="tip" id="sourceTip" role="tooltip">
+            Измерения: открытый набор <b id="srcName">NN4MSP</b> (6 вагонов Train_3, год скрыт источником), условно на
+            позициях 01, 02, 03, 12, 18, 24. Маршрут реален, но движение и 24 позиции состава это сценарий интерфейса,
+            не GPS и не фактическая составность.
+          </div>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="btn top" id="journalBtn" aria-expanded="false" aria-controls="journal">
+            Журнал <span class="count" id="journalCount">0</span>
+          </button>
+          <a class="btn top ghost lab-link" href="__LAB_HREF__">Данные<span class="long"> и модель</span></a>
+          <button type="button" class="btn top icon" id="helpBtn" aria-label="Клавиши управления" aria-controls="help">
+            ?
+          </button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div class="viewport">
+          <canvas
+            id="scene"
+            aria-label="3D-сцена: маршрут, поезд и вагоны. Управление: перетаскивание, колесо, кнопки вида."
+            tabindex="-1"
+          ></canvas>
+          <div class="labels" id="labels" aria-hidden="true"></div>
+          <div class="hud-views" role="group" aria-label="Вид камеры">
+            <button type="button" data-view="route" aria-pressed="true"><kbd>1</kbd> Маршрут</button>
+            <button type="button" data-view="train" aria-pressed="false"><kbd>2</kbd> Состав</button>
+            <button type="button" data-view="car" aria-pressed="false"><kbd>3</kbd> Вагон</button>
+            <span class="sep" aria-hidden="true"></span>
+            <button type="button" id="zoomIn" aria-label="Приблизить">+</button>
+            <button type="button" id="zoomOut" aria-label="Отдалить">−</button>
+          </div>
+          <div class="compass" aria-hidden="true">
+            <i id="compassNeedle"><b>С</b></i>
+          </div>
+          <p class="scene-note">
+            Линия по координатам станций, приблизительно · движение: ускоренный replay, не GPS · состав в увеличенном
+            масштабе
+          </p>
+          <div class="fallback" id="fallback" hidden>
+            <b>3D недоступно в этом браузере</b>
+            <p>WebGL выключен. Состав, тревоги и панель вагона ниже работают без 3D.</p>
+          </div>
+        </div>
+
+        <aside class="alerts" aria-labelledby="alertsTitle">
+          <h2 id="alertsTitle"><span>Что требует внимания</span><small>порог |салон − уставка| ≥ 2 °C</small></h2>
+          <ul id="alertsList" class="alerts-list"></ul>
+        </aside>
+
+        <aside class="car" id="carPanel" aria-labelledby="carTitle" tabindex="-1">
+          <header class="car-head">
+            <button type="button" class="btn icon" id="carPrev" aria-label="Предыдущий вагон">‹</button>
+            <h2 id="carTitle">Вагон 03</h2>
+            <button type="button" class="btn icon" id="carNext" aria-label="Следующий вагон">›</button>
+            <span class="badge" id="carBadge"></span>
+            <button
+              type="button"
+              class="btn icon car-toggle"
+              id="carToggle"
+              aria-label="Свернуть или развернуть панель вагона"
+            >
+              ⇥
+            </button>
+          </header>
+          <div class="car-body" id="carBody"></div>
+        </aside>
+      </main>
+
+      <footer class="dock">
+        <div class="playback">
+          <button type="button" class="play" id="playBtn" aria-label="Пауза"></button>
+          <div class="speeds" role="group" aria-label="Скорость воспроизведения">
+            <button type="button" data-speed="1" aria-pressed="true">1×</button>
+            <button type="button" data-speed="4" aria-pressed="false">4×</button>
+            <button type="button" data-speed="16" aria-pressed="false">16×</button>
+          </div>
+          <div class="timeline">
+            <canvas id="timelineMarks" aria-hidden="true"></canvas>
+            <input
+              type="range"
+              id="timeline"
+              min="0"
+              max="212"
+              step="1"
+              value="14"
+              aria-label="Шкала исторического воспроизведения"
+            />
+          </div>
+          <div class="src-clock">
+            <small>Измерение источника · год скрыт</small>
+            <b id="srcClock">—</b><span id="stepLabel"></span>
+            <em id="gapChip" class="gap" hidden></em>
+          </div>
+        </div>
+        <div class="consist-wrap">
+          <div class="consist" id="consist" role="group" aria-label="Состав: 24 позиции. Выберите вагон."></div>
+          <div class="legend" aria-hidden="true">
+            <span><i class="alert"></i>тревога</span><span><i class="forecast"></i>прогноз</span
+            ><span><i class="ok"></i>норма</span><span><i class="nodata"></i>нет телеметрии</span>
+            <span class="legend-note">24 позиции: сценарий интерфейса, не подтверждённая составность</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <section class="drawer" id="journal" hidden aria-labelledby="journalTitle">
+      <header>
+        <h2 id="journalTitle">Демо-журнал проверок</h2>
+        <button type="button" class="btn icon" id="journalClose" aria-label="Закрыть журнал">×</button>
+      </header>
+      <p class="drawer-note">
+        Хранится только в этом браузере. В корпоративные системы КТЖ ничего не отправляется. Процесс: диспетчер
+        фиксирует → инженер подтверждает причину → запись готова для истории ТОиР.
+      </p>
+      <div id="journalList"></div>
+    </section>
+
+    <section class="help" id="help" hidden aria-labelledby="helpTitle">
+      <header>
+        <h2 id="helpTitle">Управление</h2>
+        <button type="button" class="btn icon" id="helpClose" aria-label="Закрыть">×</button>
+      </header>
+      <dl>
+        <dt><kbd>Пробел</kbd></dt>
+        <dd>пауза / воспроизведение</dd>
+        <dt><kbd>←</kbd> <kbd>→</kbd></dt>
+        <dd>шаг replay назад / вперёд</dd>
+        <dt><kbd>[</kbd> <kbd>]</kbd></dt>
+        <dd>предыдущий / следующий вагон</dd>
+        <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt>
+        <dd>маршрут / состав / вагон</dd>
+        <dt><kbd>+</kbd> <kbd>−</kbd></dt>
+        <dd>приблизить / отдалить</dd>
+        <dt><kbd>A</kbd></dt>
+        <dd>к самой серьёзной тревоге</dd>
+        <dt><kbd>J</kbd></dt>
+        <dd>демо-журнал</dd>
+        <dt><kbd>Esc</kbd></dt>
+        <dd>шаг назад: вагон → состав → маршрут</dd>
+        <dt>Мышь</dt>
+        <dd>перетащить: вращать · правая кнопка: сдвиг · колесо: масштаб · клик по вагону: открыть</dd>
+      </dl>
+      <p class="muted" id="maeLine"></p>
+    </section>
+
+    <div class="toast" id="toast" role="status"></div>
+    <div class="sr" id="live" aria-live="polite"></div>
+    <!--DATA-->
+    <!--APP-->
+  </body>
+</html>
