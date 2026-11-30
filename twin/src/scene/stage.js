@@ -1,3 +1,4 @@
+import { L } from "../i18n.js";
 import * as THREE from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
@@ -255,6 +256,8 @@ export function createStage({
   }
 
   // Labels: stations, weather, train tags, car numbers, alerts, sensor pins.
+  const stationHtml = (station) =>
+    `<b>${L(station.name)}</b>${station.city ? `<span>${L(station.city)}</span>` : ""}<i class="wx" data-wx="${station.id}"></i>`;
   for (const station of network.stations) {
     const [x, z] = geo.project(station.lat, station.lon);
     const anchor = new THREE.Vector3(x, geo.railAt(station.lat, station.lon), z).add(
@@ -262,7 +265,7 @@ export function createStage({
     );
     labels.set(`st-${station.id}`, {
       className: station.major ? "station terminal" : "station",
-      html: `<b>${station.name}</b>${station.city ? `<span>${station.city}</span>` : ""}<i class="wx" data-wx="${station.id}"></i>`,
+      html: stationHtml(station),
       anchor: (v) => v.copy(anchor),
       visible: () => state.view !== "car" && (station.major || camera.position.distanceTo(anchor) < 70),
     });
@@ -415,6 +418,10 @@ export function createStage({
     },
     setTrainTag(id, html, className) {
       labels.set(`tag-${id}`, { html, className });
+    },
+    /** Re-render station names after a language switch (weather chips are refilled by the caller). */
+    relabelStations() {
+      for (const station of network.stations) labels.set(`st-${station.id}`, { html: stationHtml(station) });
     },
     setStationWeather(id, html, className) {
       labels.set(`st-${id}`, { className });

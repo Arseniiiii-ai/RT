@@ -2,6 +2,8 @@
  * MaintenanceLog for the demo. Records live only in this browser and nothing
  * is sent anywhere. A KTZ adapter would post to the maintenance system instead.
  */
+import { t } from "../i18n.js";
+
 const KEY = "rt-demo-journal-v1";
 
 function load() {
@@ -27,7 +29,9 @@ export function createDemoJournal() {
     meta: {
       kind: "demo-browser",
       sendsToKtz: false,
-      label: "Демо-журнал · хранится только в этом браузере · в КТЖ не отправляется",
+      get label() {
+        return t("journal.label");
+      },
     },
     list: () => records.slice(),
     create(draft) {

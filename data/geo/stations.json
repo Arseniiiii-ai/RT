@@ -1,44 +1,425 @@
 {
-  "note": "Approximate coordinates of the settlement each station serves (about +-2 km). Used for map labels, rail routing anchors and weather points. Not official KTZ station coordinates.",
+  "note": {
+    "kk": "Әр станция қызмет көрсететін елді мекеннің шамамен координаттары (±2 км). Ресми ҚТЖ координаттары емес.",
+    "ru": "Приблизительные координаты населённого пункта станции (±2 км). Не официальные координаты КТЖ.",
+    "en": "Approximate coordinates of the settlement each station serves (about ±2 km). Not official KTZ coordinates."
+  },
   "stations": [
-    { "id": "astana", "name": "Нұрлы жол", "city": "Астана", "lat": 51.106, "lon": 71.535, "major": true },
-    { "id": "karaganda", "name": "Қарағанды", "lat": 49.8, "lon": 73.1, "major": true },
-    { "id": "agadyr", "name": "Ағадыр", "lat": 48.255, "lon": 72.86 },
-    { "id": "moiynty", "name": "Мойынты", "lat": 47.215, "lon": 73.36 },
-    { "id": "saryshagan", "name": "Сарышаған", "lat": 46.12, "lon": 73.62 },
-    { "id": "shu", "name": "Шу", "lat": 43.6, "lon": 73.76 },
-    { "id": "otar", "name": "Отар", "lat": 43.535, "lon": 75.21 },
-    { "id": "almaty", "name": "Алматы-2", "city": "Алматы", "lat": 43.27, "lon": 76.94, "major": true },
-    { "id": "ereymentau", "name": "Ерейментау", "lat": 51.62, "lon": 73.1 },
-    { "id": "ekibastuz", "name": "Екібастұз", "lat": 51.72, "lon": 75.32 },
-    { "id": "pavlodar", "name": "Павлодар", "lat": 52.29, "lon": 76.96, "major": true },
-    { "id": "semey", "name": "Семей", "lat": 50.41, "lon": 80.25, "major": true },
-    { "id": "kokshetau", "name": "Көкшетау", "lat": 53.28, "lon": 69.39 },
-    { "id": "kostanay", "name": "Қостанай", "lat": 53.21, "lon": 63.62, "major": true },
-    { "id": "lisakovsk", "name": "Лисаковск", "lat": 52.54, "lon": 62.49 },
-    { "id": "khromtau", "name": "Хромтау", "lat": 50.25, "lon": 58.44 },
-    { "id": "kandyagash", "name": "Қандыағаш", "lat": 49.47, "lon": 57.42 },
-    { "id": "aktobe", "name": "Ақтөбе", "lat": 50.28, "lon": 57.17, "major": true },
-    { "id": "shubarkuduk", "name": "Шұбарқұдық", "lat": 49.15, "lon": 56.49 },
-    { "id": "sagiz", "name": "Сағыз", "lat": 48.25, "lon": 54.90 },
-    { "id": "makat", "name": "Мақат", "lat": 47.65, "lon": 53.32 },
-    { "id": "atyrau", "name": "Атырау", "lat": 47.1, "lon": 51.88, "major": true },
-    { "id": "beineu", "name": "Бейнеу", "lat": 45.32, "lon": 55.2 },
-    { "id": "shetpe", "name": "Шетпе", "lat": 44.17, "lon": 52.12 },
-    { "id": "mangystau", "name": "Маңғыстау", "city": "Ақтау", "lat": 43.69, "lon": 51.4, "major": true },
-    { "id": "oral", "name": "Орал", "lat": 51.23, "lon": 51.37, "major": true },
-    { "id": "taraz", "name": "Тараз", "lat": 42.9, "lon": 71.37 },
-    { "id": "shymkent", "name": "Шымкент", "lat": 42.32, "lon": 69.59, "major": true },
-    { "id": "turkestan", "name": "Түркістан", "lat": 43.3, "lon": 68.25 },
-    { "id": "kyzylorda", "name": "Қызылорда", "lat": 44.85, "lon": 65.51 },
-    { "id": "aralsk", "name": "Арал", "lat": 46.8, "lon": 61.67 },
-    { "id": "zhezkazgan", "name": "Жезқазған", "lat": 47.78, "lon": 67.71 },
-    { "id": "balkhash", "name": "Балқаш", "lat": 46.85, "lon": 74.98 },
-    { "id": "aktogay", "name": "Ақтоғай", "lat": 46.95, "lon": 79.66 },
-    { "id": "dostyk", "name": "Достық", "lat": 45.25, "lon": 82.48 },
-    { "id": "oskemen", "name": "Өскемен", "lat": 49.95, "lon": 82.61 },
-    { "id": "petropavl", "name": "Петропавл", "lat": 54.87, "lon": 69.15 },
-    { "id": "kulsary", "name": "Құлсары", "lat": 46.95, "lon": 54.02 },
-    { "id": "taldykorgan", "name": "Талдықорған", "lat": 45.02, "lon": 78.37 }
+    {
+      "id": "astana",
+      "name": {
+        "kk": "Нұрлы жол",
+        "ru": "Нурлы жол",
+        "en": "Nurly Zhol"
+      },
+      "city": {
+        "kk": "Астана",
+        "ru": "Астана",
+        "en": "Astana"
+      },
+      "lat": 51.106,
+      "lon": 71.535,
+      "major": true
+    },
+    {
+      "id": "karaganda",
+      "name": {
+        "kk": "Қарағанды",
+        "ru": "Караганда",
+        "en": "Karaganda"
+      },
+      "lat": 49.8,
+      "lon": 73.1,
+      "major": true
+    },
+    {
+      "id": "agadyr",
+      "name": {
+        "kk": "Ағадыр",
+        "ru": "Агадырь",
+        "en": "Agadyr"
+      },
+      "lat": 48.255,
+      "lon": 72.86
+    },
+    {
+      "id": "moiynty",
+      "name": {
+        "kk": "Мойынты",
+        "ru": "Мойынты",
+        "en": "Moiynty"
+      },
+      "lat": 47.215,
+      "lon": 73.36
+    },
+    {
+      "id": "saryshagan",
+      "name": {
+        "kk": "Сарышаған",
+        "ru": "Сарышаган",
+        "en": "Saryshagan"
+      },
+      "lat": 46.12,
+      "lon": 73.62
+    },
+    {
+      "id": "shu",
+      "name": {
+        "kk": "Шу",
+        "ru": "Шу",
+        "en": "Shu"
+      },
+      "lat": 43.6,
+      "lon": 73.76
+    },
+    {
+      "id": "otar",
+      "name": {
+        "kk": "Отар",
+        "ru": "Отар",
+        "en": "Otar"
+      },
+      "lat": 43.535,
+      "lon": 75.21
+    },
+    {
+      "id": "almaty",
+      "name": {
+        "kk": "Алматы-2",
+        "ru": "Алматы-2",
+        "en": "Almaty-2"
+      },
+      "city": {
+        "kk": "Алматы",
+        "ru": "Алматы",
+        "en": "Almaty"
+      },
+      "lat": 43.27,
+      "lon": 76.94,
+      "major": true
+    },
+    {
+      "id": "ereymentau",
+      "name": {
+        "kk": "Ерейментау",
+        "ru": "Ерейментау",
+        "en": "Ereymentau"
+      },
+      "lat": 51.62,
+      "lon": 73.1
+    },
+    {
+      "id": "ekibastuz",
+      "name": {
+        "kk": "Екібастұз",
+        "ru": "Экибастуз",
+        "en": "Ekibastuz"
+      },
+      "lat": 51.72,
+      "lon": 75.32
+    },
+    {
+      "id": "pavlodar",
+      "name": {
+        "kk": "Павлодар",
+        "ru": "Павлодар",
+        "en": "Pavlodar"
+      },
+      "lat": 52.29,
+      "lon": 76.96,
+      "major": true
+    },
+    {
+      "id": "semey",
+      "name": {
+        "kk": "Семей",
+        "ru": "Семей",
+        "en": "Semey"
+      },
+      "lat": 50.41,
+      "lon": 80.25,
+      "major": true
+    },
+    {
+      "id": "kokshetau",
+      "name": {
+        "kk": "Көкшетау",
+        "ru": "Кокшетау",
+        "en": "Kokshetau"
+      },
+      "lat": 53.28,
+      "lon": 69.39
+    },
+    {
+      "id": "kostanay",
+      "name": {
+        "kk": "Қостанай",
+        "ru": "Костанай",
+        "en": "Kostanay"
+      },
+      "lat": 53.21,
+      "lon": 63.62,
+      "major": true
+    },
+    {
+      "id": "lisakovsk",
+      "name": {
+        "kk": "Лисаковск",
+        "ru": "Лисаковск",
+        "en": "Lisakovsk"
+      },
+      "lat": 52.54,
+      "lon": 62.49
+    },
+    {
+      "id": "khromtau",
+      "name": {
+        "kk": "Хромтау",
+        "ru": "Хромтау",
+        "en": "Khromtau"
+      },
+      "lat": 50.25,
+      "lon": 58.44
+    },
+    {
+      "id": "kandyagash",
+      "name": {
+        "kk": "Қандыағаш",
+        "ru": "Кандыагаш",
+        "en": "Kandyagash"
+      },
+      "lat": 49.47,
+      "lon": 57.42
+    },
+    {
+      "id": "aktobe",
+      "name": {
+        "kk": "Ақтөбе",
+        "ru": "Актобе",
+        "en": "Aktobe"
+      },
+      "lat": 50.28,
+      "lon": 57.17,
+      "major": true
+    },
+    {
+      "id": "shubarkuduk",
+      "name": {
+        "kk": "Шұбарқұдық",
+        "ru": "Шубаркудук",
+        "en": "Shubarkuduk"
+      },
+      "lat": 49.15,
+      "lon": 56.49
+    },
+    {
+      "id": "sagiz",
+      "name": {
+        "kk": "Сағыз",
+        "ru": "Сагиз",
+        "en": "Sagiz"
+      },
+      "lat": 48.25,
+      "lon": 54.9
+    },
+    {
+      "id": "makat",
+      "name": {
+        "kk": "Мақат",
+        "ru": "Макат",
+        "en": "Makat"
+      },
+      "lat": 47.65,
+      "lon": 53.32
+    },
+    {
+      "id": "atyrau",
+      "name": {
+        "kk": "Атырау",
+        "ru": "Атырау",
+        "en": "Atyrau"
+      },
+      "lat": 47.1,
+      "lon": 51.88,
+      "major": true
+    },
+    {
+      "id": "beineu",
+      "name": {
+        "kk": "Бейнеу",
+        "ru": "Бейнеу",
+        "en": "Beineu"
+      },
+      "lat": 45.32,
+      "lon": 55.2
+    },
+    {
+      "id": "shetpe",
+      "name": {
+        "kk": "Шетпе",
+        "ru": "Шетпе",
+        "en": "Shetpe"
+      },
+      "lat": 44.17,
+      "lon": 52.12
+    },
+    {
+      "id": "mangystau",
+      "name": {
+        "kk": "Маңғыстау",
+        "ru": "Мангистау",
+        "en": "Mangystau"
+      },
+      "city": {
+        "kk": "Ақтау",
+        "ru": "Актау",
+        "en": "Aktau"
+      },
+      "lat": 43.69,
+      "lon": 51.4,
+      "major": true
+    },
+    {
+      "id": "oral",
+      "name": {
+        "kk": "Орал",
+        "ru": "Уральск",
+        "en": "Oral"
+      },
+      "lat": 51.23,
+      "lon": 51.37,
+      "major": true
+    },
+    {
+      "id": "taraz",
+      "name": {
+        "kk": "Тараз",
+        "ru": "Тараз",
+        "en": "Taraz"
+      },
+      "lat": 42.9,
+      "lon": 71.37
+    },
+    {
+      "id": "shymkent",
+      "name": {
+        "kk": "Шымкент",
+        "ru": "Шымкент",
+        "en": "Shymkent"
+      },
+      "lat": 42.32,
+      "lon": 69.59,
+      "major": true
+    },
+    {
+      "id": "turkestan",
+      "name": {
+        "kk": "Түркістан",
+        "ru": "Туркестан",
+        "en": "Turkistan"
+      },
+      "lat": 43.3,
+      "lon": 68.25
+    },
+    {
+      "id": "kyzylorda",
+      "name": {
+        "kk": "Қызылорда",
+        "ru": "Кызылорда",
+        "en": "Kyzylorda"
+      },
+      "lat": 44.85,
+      "lon": 65.51
+    },
+    {
+      "id": "aralsk",
+      "name": {
+        "kk": "Арал",
+        "ru": "Аральск",
+        "en": "Aral"
+      },
+      "lat": 46.8,
+      "lon": 61.67
+    },
+    {
+      "id": "zhezkazgan",
+      "name": {
+        "kk": "Жезқазған",
+        "ru": "Жезказган",
+        "en": "Zhezkazgan"
+      },
+      "lat": 47.78,
+      "lon": 67.71
+    },
+    {
+      "id": "balkhash",
+      "name": {
+        "kk": "Балқаш",
+        "ru": "Балхаш",
+        "en": "Balkhash"
+      },
+      "lat": 46.85,
+      "lon": 74.98
+    },
+    {
+      "id": "aktogay",
+      "name": {
+        "kk": "Ақтоғай",
+        "ru": "Актогай",
+        "en": "Aktogay"
+      },
+      "lat": 46.95,
+      "lon": 79.66
+    },
+    {
+      "id": "dostyk",
+      "name": {
+        "kk": "Достық",
+        "ru": "Достык",
+        "en": "Dostyk"
+      },
+      "lat": 45.25,
+      "lon": 82.48
+    },
+    {
+      "id": "oskemen",
+      "name": {
+        "kk": "Өскемен",
+        "ru": "Усть-Каменогорск",
+        "en": "Oskemen"
+      },
+      "lat": 49.95,
+      "lon": 82.61
+    },
+    {
+      "id": "petropavl",
+      "name": {
+        "kk": "Петропавл",
+        "ru": "Петропавловск",
+        "en": "Petropavl"
+      },
+      "lat": 54.87,
+      "lon": 69.15
+    },
+    {
+      "id": "kulsary",
+      "name": {
+        "kk": "Құлсары",
+        "ru": "Кульсары",
+        "en": "Kulsary"
+      },
+      "lat": 46.95,
+      "lon": 54.02
+    },
+    {
+      "id": "taldykorgan",
+      "name": {
+        "kk": "Талдықорған",
+        "ru": "Талдыкорган",
+        "en": "Taldykorgan"
+      },
+      "lat": 45.02,
+      "lon": 78.37
+    }
   ]
 }

@@ -1,5 +1,7 @@
 // NN4MSP hides the year. Timestamps are "MM-DD HH:MM", and a fixed non-leap
 // year is used only for minute arithmetic between frames.
+import { t } from "../i18n.js";
+
 const DAYS_BEFORE_MONTH = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
 
 export function parseSourceTime(label) {
@@ -18,11 +20,11 @@ export function sourceLabel(label) {
 
 export function durationLabel(minutes) {
   const m = Math.round(minutes);
-  if (m < 60) return `${m} мин`;
+  if (m < 60) return t("dur.min", { m });
   const h = Math.floor(m / 60);
   const rest = m % 60;
-  if (h < 48) return rest ? `${h} ч ${rest} мин` : `${h} ч`;
+  if (h < 48) return rest ? t("dur.hm", { h, m: rest }) : t("dur.h", { h });
   const d = Math.floor(h / 24);
   const hh = h % 24;
-  return hh ? `${d} сут ${hh} ч` : `${d} сут`;
+  return hh ? t("dur.dh", { d, h: hh }) : t("dur.d", { d });
 }

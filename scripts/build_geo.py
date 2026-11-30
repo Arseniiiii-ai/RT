@@ -320,7 +320,7 @@ def main():
             coords += pts if not coords else pts[1:]
             via_km.append(round(km))
         routes.append({"id": train["id"], "km": round(km), "via_km": via_km, "coords": coords})
-        print(f"train {train['number']:5s} {train['name']:28s} {round(km):5d} km, {len(coords)} pts")
+        print(f"train {train['number']:5s} {train['via'][0]:>10s}->{train['via'][-1]:10s} {round(km):5d} km, {len(coords)} pts")
 
     out = {
         "bbox": [LON0, LAT0, LON1, LAT1],

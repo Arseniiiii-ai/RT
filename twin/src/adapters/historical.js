@@ -1,4 +1,5 @@
 import { parseSourceTime } from "../domain/time.js";
+import { t, L } from "../i18n.js";
 
 const STEP = 10;
 
@@ -55,9 +56,9 @@ export function createHistoricalTelemetry(operations, spec) {
       stepMinutes: STEP,
       yearHidden: true,
       forecast: Boolean(spec.forecast),
-      forecastNote: spec.forecast
-        ? "Прогноз модели: Train_3 не участвовал в обучении."
-        : `Прогноз не показывается: ${vehicle} использовался при обучении модели, оценка была бы нечестной.`,
+      get forecastNote() {
+        return spec.forecast ? t("forecast.train3") : t("forecast.hidden", { vehicle });
+      },
     },
     frameCount: frames.length,
     frameLabel: (i) => frames[i].time,
@@ -76,7 +77,9 @@ export function createNoTelemetry(base) {
     meta: {
       ...base.meta,
       kind: "none",
-      name: "нет потока телеметрии",
+      get name() {
+        return t("telemetry.none");
+      },
       vehicle: null,
       forecast: false,
       forecastNote: "",
@@ -139,7 +142,9 @@ export function createConsist(spec) {
     meta: {
       kind: c.kind,
       verified: c.kind !== "scenario",
-      label: c.note,
+      get label() {
+        return L(c.note);
+      },
       source: c.source ?? null,
     },
     cars: () =>

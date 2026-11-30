@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="dark" />
     <meta
       name="description"
-      content="RT: 3D цифровой двойник пассажирской сети Казахстана. Реальный рельеф и железные дороги, поезда КТЖ по расписанию, погода Open-Meteo, replay измерений NN4MSP, объяснимые тревоги."
+      content="RT: 3D цифровой двойник пассажирского парка Казахстана. Состояние вагонов, рейтинг риска, план нового парка, погода Open-Meteo, replay измерений NN4MSP."
     />
     <title>RT · Сеть КТЖ</title>
     <style>
@@ -14,43 +14,39 @@
     </style>
   </head>
   <body data-view="network" class="car-open">
-    <a class="skip" href="#carPanel">К панели вагона</a>
+    <a class="skip" href="#carPanel" data-i18n="page.skip">К панели вагона</a>
     <div class="app">
       <header class="topbar">
-        <a class="brand" href="#" aria-label="RT, цифровой двойник рейса"
-          ><span>RT</span><small>цифровой двойник</small></a
+        <a class="brand" href="#" data-i18n-aria="brand.aria"
+          ><span>RT</span><small data-i18n="brand.sub">цифровой двойник</small></a
         >
         <div class="trip">
           <span class="trip-no" id="tripNo">Рейс №3</span>
-          <span class="trip-route" id="tripRoute">Нұрлы жол → Алматы-2</span>
+          <span class="trip-route" id="tripRoute"></span>
           <span class="trip-progress" aria-hidden="true"><i id="tripBar"></i></span>
         </div>
-        <div
-          class="trip-clock"
-          title="Время сценария 30.11–01.12.2026 в ускоренном воспроизведении. Не текущее время и не GPS."
-        >
-          <small>Время сценария · Астана</small>
+        <div class="trip-clock" data-i18n-title="clock.title">
+          <small data-i18n="clock.label">Время сценария · Астана</small>
           <b id="tripClock">13:10</b><span id="tripDay"></span>
         </div>
-        <button type="button" class="alarm" id="alarmPill" aria-label="Открыть самый серьёзный вагон">
-          <b id="alarmCount">0</b><span><span id="alarmWord">тревог</span><small id="alarmSub">сейчас</small></span>
+        <button type="button" class="alarm" id="alarmPill" data-i18n-aria="alarm.aria">
+          <b id="alarmCount">0</b><span><span id="alarmWord">тревог</span><small id="alarmSub"></small></span>
         </button>
         <div class="source" tabindex="0" aria-describedby="sourceTip">
           <span class="dot replay" aria-hidden="true"></span>
-          <span><b>Replay + реальная карта</b><small>датчики NN4MSP · не данные КТЖ</small></span>
-          <div class="tip" id="sourceTip" role="tooltip">
-            Карта: рельеф AWS Terrain Tiles, границы и железные дороги Natural Earth. Поезда: номера и расписания из
-            публикаций КТЖ, позиция по расписанию, не GPS. Погода: Open-Meteo (прогноз и архив ERA5). Измерения в вагонах:
-            открытый набор <b id="srcName">NN4MSP</b> (Италия, год скрыт), условно на двух поездах. Ничто из этого не
-            является данными КТЖ.
-          </div>
+          <span><b data-i18n="source.title">Replay + реальная карта</b><small data-i18n="source.sub"></small></span>
+          <div class="tip" id="sourceTip" role="tooltip" data-i18n="source.tip"></div>
         </div>
         <div class="top-actions">
-          <button type="button" class="btn top" id="journalBtn" aria-expanded="false" aria-controls="journal">
-            Журнал <span class="count" id="journalCount">0</span>
+          <div class="lang" role="group" data-i18n-aria="lang.aria" id="langSwitch"></div>
+          <button type="button" class="btn top demo-btn" id="demoBtn" data-i18n-aria="btn.demo.aria">
+            ▶ <span data-i18n="btn.demo">Показ</span>
           </button>
-          <a class="btn top ghost lab-link" href="__LAB_HREF__">Данные<span class="long"> и модель</span></a>
-          <button type="button" class="btn top icon" id="helpBtn" aria-label="Клавиши управления" aria-controls="help">
+          <button type="button" class="btn top" id="journalBtn" aria-expanded="false" aria-controls="journal">
+            <span data-i18n="btn.journal">Журнал</span> <span class="count" id="journalCount">0</span>
+          </button>
+          <a class="btn top ghost lab-link" href="__LAB_HREF__" data-i18n="btn.lab">Данные</a>
+          <button type="button" class="btn top icon" id="helpBtn" data-i18n-aria="btn.help" aria-controls="help">
             ?
           </button>
         </div>
@@ -58,74 +54,115 @@
 
       <main class="stage">
         <div class="viewport">
-          <canvas
-            id="scene"
-            aria-label="3D-сцена: карта Казахстана, поезда и вагоны. Управление: перетаскивание, колесо, кнопки вида."
-            tabindex="-1"
-          ></canvas>
+          <canvas id="scene" data-i18n-aria="scene.aria" tabindex="-1"></canvas>
           <div class="labels" id="labels" aria-hidden="true"></div>
-          <div class="hud-views" role="group" aria-label="Вид камеры">
-            <button type="button" data-view="network" aria-pressed="true"><kbd>1</kbd> Сеть</button>
-            <button type="button" data-view="train" aria-pressed="false"><kbd>2</kbd> Состав</button>
-            <button type="button" data-view="car" aria-pressed="false"><kbd>3</kbd> Вагон</button>
+          <div class="hud-views" role="group" data-i18n-aria="views.aria">
+            <button type="button" data-view="network" aria-pressed="true">
+              <kbd>1</kbd> <span data-i18n="view.network">Сеть</span>
+            </button>
+            <button type="button" data-view="train" aria-pressed="false">
+              <kbd>2</kbd> <span data-i18n="view.train">Состав</span>
+            </button>
+            <button type="button" data-view="car" aria-pressed="false">
+              <kbd>3</kbd> <span data-i18n="view.car">Вагон</span>
+            </button>
             <span class="sep" aria-hidden="true"></span>
-            <button type="button" id="zoomIn" aria-label="Приблизить">+</button>
-            <button type="button" id="zoomOut" aria-label="Отдалить">−</button>
+            <button type="button" id="zoomIn" data-i18n-aria="zoom.in">+</button>
+            <button type="button" id="zoomOut" data-i18n-aria="zoom.out">−</button>
           </div>
           <div class="compass" aria-hidden="true">
-            <i id="compassNeedle"><b>С</b></i>
+            <i id="compassNeedle"><b data-i18n="compass.n">С</b></i>
           </div>
-          <p class="scene-note">
-            Рельеф и линии: открытые данные · позиции по расписанию, не GPS · составы в увеличенном масштабе
-          </p>
+          <p class="scene-note" data-i18n="scene.note"></p>
           <div class="fallback" id="fallback" hidden>
-            <b>3D недоступно в этом браузере</b>
-            <p>WebGL выключен. Состав, тревоги и панель вагона ниже работают без 3D.</p>
+            <b data-i18n="fallback.title"></b>
+            <p data-i18n="fallback.text"></p>
           </div>
+          <section class="demo-bar" id="demoBar" hidden aria-live="polite">
+            <div class="demo-meta"><span id="demoStep"></span><small data-i18n="demo.hint"></small></div>
+            <b id="demoTitle"></b>
+            <p id="demoText"></p>
+            <div class="demo-actions">
+              <button type="button" class="btn ghost" id="demoPrev" data-i18n="demo.prev">Назад</button>
+              <button type="button" class="btn primary" id="demoNext" data-i18n="demo.next">Далее</button>
+              <button type="button" class="btn icon" id="demoExit" data-i18n-aria="demo.exit">×</button>
+            </div>
+          </section>
         </div>
 
-        <aside class="alerts" aria-label="Сеть, тревоги и погода">
+        <aside class="alerts" data-i18n-aria="left.aria">
           <div class="tabs" role="tablist">
-            <button type="button" role="tab" data-tab="trains" aria-selected="true">Поезда</button>
-            <button type="button" role="tab" data-tab="alerts" aria-selected="false">Тревоги</button>
-            <button type="button" role="tab" data-tab="weather" aria-selected="false">Погода</button>
+            <button type="button" role="tab" data-tab="fleet" aria-selected="true" data-i18n="tab.fleet">Парк</button>
+            <button type="button" role="tab" data-tab="plan" aria-selected="false" data-i18n="tab.plan">План</button>
+            <button type="button" role="tab" data-tab="trains" aria-selected="false" data-i18n="tab.trains">
+              Поезда
+            </button>
+            <button type="button" role="tab" data-tab="alerts" aria-selected="false" data-i18n="tab.alerts">
+              Тревоги
+            </button>
+            <button type="button" role="tab" data-tab="weather" aria-selected="false" data-i18n="tab.weather">
+              Погода
+            </button>
           </div>
-          <div id="tabTrains" role="tabpanel">
-            <p class="tab-note">Поезда в пути 30.11–01.12.2026 по опубликованным расписаниям. Нажмите, чтобы приблизить.</p>
+          <div id="tabFleet" role="tabpanel" class="tab-scroll">
+            <div class="kpis" id="kpis"></div>
+            <div class="rank-head">
+              <h3 data-i18n="rank.head">Рейтинг вагонов по риску отказа</h3>
+              <div class="node-filter" role="group" data-i18n-aria="rank.filter" id="nodeFilter"></div>
+            </div>
+            <ol class="rank-list" id="rankList"></ol>
+            <p class="tab-note" id="fleetNote"></p>
+            <p class="tab-note" data-i18n="fleet.legend"></p>
+          </div>
+          <div id="tabPlan" role="tabpanel" class="tab-scroll" hidden>
+            <p class="tab-note" data-i18n="plan.note"></p>
+            <div class="plan-cars">
+              <span data-i18n="plan.cars">Новых вагонов в поставке</span>
+              <div class="seg" role="group" id="planCars"></div>
+            </div>
+            <ol class="plan-list" id="planList"></ol>
+            <p class="tab-note" id="planWeights"></p>
+            <button type="button" class="btn ghost small" id="planCsv" data-i18n="plan.csv">Скачать CSV</button>
+            <section class="econ" aria-labelledby="econTitle">
+              <h3 id="econTitle" data-i18n="econ.title">Эффект</h3>
+              <p class="econ-formula" data-i18n="econ.formula"></p>
+              <div class="econ-inputs" id="econInputs"></div>
+              <div class="econ-out" id="econOut"></div>
+              <p class="tab-note" data-i18n="econ.note"></p>
+            </section>
+          </div>
+          <div id="tabTrains" role="tabpanel" class="tab-scroll" hidden>
+            <p class="tab-note" data-i18n="trains.note"></p>
             <ul id="trainsList" class="trains-list"></ul>
           </div>
-          <div id="tabAlerts" role="tabpanel" hidden>
-            <p class="tab-note">Порог |салон − уставка| ≥ 2 °C, только вагоны с датчиками.</p>
+          <div id="tabAlerts" role="tabpanel" class="tab-scroll" hidden>
+            <p class="tab-note" data-i18n="alerts.note"></p>
             <ul id="alertsList" class="alerts-list"></ul>
           </div>
-          <div id="tabWeather" role="tabpanel" hidden>
-            <div class="wx-modes" role="group" aria-label="Источник погоды">
-              <button type="button" data-wxmode="now" aria-pressed="true">Сейчас · прогноз</button>
-              <button type="button" data-wxmode="blizzard_2026_03" aria-pressed="false">Буран 10.03.2026</button>
+          <div id="tabWeather" role="tabpanel" class="tab-scroll" hidden>
+            <div class="wx-modes" role="group" data-i18n-aria="wx.modes.aria">
+              <button type="button" data-wxmode="now" aria-pressed="true" data-i18n="wxmode.now">
+                Сейчас · прогноз
+              </button>
+              <button type="button" data-wxmode="blizzard_2026_03" aria-pressed="false" data-i18n="wxmode.blizzard">
+                Буран 10.03.2026
+              </button>
             </div>
             <p class="tab-note" id="wxSource"></p>
             <ul id="wxList" class="wx-list"></ul>
-            <p class="tab-note">Правила интерфейса, не нормативы КТЖ: порывы ≥ 20 м/с, метель (снег ≥ 0,3 см/ч и порывы ≥ 12 м/с), мороз ≤ −25 °C, жара ≥ 35 °C.</p>
+            <p class="tab-note" data-i18n="wx.rules"></p>
           </div>
         </aside>
 
         <aside class="car" id="carPanel" aria-labelledby="carTitle" tabindex="-1">
           <header class="car-head">
-            <button type="button" class="btn icon" id="carPrev" aria-label="Предыдущий вагон">‹</button>
+            <button type="button" class="btn icon" id="carPrev" data-i18n-aria="car.prev">‹</button>
             <h2 id="carTitle">Вагон 03</h2>
-            <button type="button" class="btn icon" id="carNext" aria-label="Следующий вагон">›</button>
+            <button type="button" class="btn icon" id="carNext" data-i18n-aria="car.next">›</button>
             <span class="badge" id="carBadge"></span>
-            <button
-              type="button"
-              class="btn icon car-toggle"
-              id="carToggle"
-              aria-label="Свернуть или развернуть панель вагона"
-            >
-              ⇥
-            </button>
+            <button type="button" class="btn icon car-toggle" id="carToggle" data-i18n-aria="car.toggle">⇥</button>
           </header>
           <div class="car-body">
-            <div class="train-head" id="trainHead"></div>
             <div id="carBody"></div>
           </div>
         </aside>
@@ -133,35 +170,29 @@
 
       <footer class="dock">
         <div class="playback">
-          <button type="button" class="play" id="playBtn" aria-label="Пауза"></button>
-          <div class="speeds" role="group" aria-label="Скорость воспроизведения">
+          <button type="button" class="play" id="playBtn"></button>
+          <div class="speeds" role="group" data-i18n-aria="speed.aria">
             <button type="button" data-speed="1" aria-pressed="true">1×</button>
             <button type="button" data-speed="4" aria-pressed="false">4×</button>
             <button type="button" data-speed="16" aria-pressed="false">16×</button>
           </div>
           <div class="timeline">
             <canvas id="timelineMarks" aria-hidden="true"></canvas>
-            <input
-              type="range"
-              id="timeline"
-              min="0"
-              max="212"
-              step="1"
-              value="14"
-              aria-label="Шкала исторического воспроизведения"
-            />
+            <input type="range" id="timeline" min="0" max="212" step="1" value="14" data-i18n-aria="timeline.aria" />
           </div>
           <div class="src-clock">
-            <small>Измерение источника · год скрыт</small>
+            <small data-i18n="src.label">Измерение источника · год скрыт</small>
             <b id="srcClock">—</b><span id="stepLabel"></span>
             <em id="gapChip" class="gap" hidden></em>
           </div>
         </div>
         <div class="consist-wrap">
-          <div class="consist" id="consist" role="group" aria-label="Состав выбранного поезда. Выберите вагон."></div>
+          <div class="consist" id="consist" role="group" data-i18n-aria="consist.aria"></div>
           <div class="legend" aria-hidden="true">
-            <span><i class="alert"></i>тревога</span><span><i class="forecast"></i>прогноз</span
-            ><span><i class="ok"></i>норма</span><span><i class="nodata"></i>нет телеметрии</span>
+            <span><i class="alert"></i><span data-i18n="legend.alert">тревога</span></span
+            ><span><i class="forecast"></i><span data-i18n="legend.forecast">прогноз</span></span
+            ><span><i class="ok"></i><span data-i18n="legend.ok">норма</span></span
+            ><span><i class="nodata"></i><span data-i18n="legend.nodata">нет телеметрии</span></span>
             <span class="legend-note"></span>
           </div>
         </div>
@@ -170,44 +201,43 @@
 
     <section class="drawer" id="journal" hidden aria-labelledby="journalTitle">
       <header>
-        <h2 id="journalTitle">Демо-журнал проверок</h2>
-        <button type="button" class="btn icon" id="journalClose" aria-label="Закрыть журнал">×</button>
+        <h2 id="journalTitle" data-i18n="journal.title">Демо-журнал проверок</h2>
+        <button type="button" class="btn icon" id="journalClose" data-i18n-aria="journal.close">×</button>
       </header>
-      <p class="drawer-note">
-        Хранится только в этом браузере. В корпоративные системы КТЖ ничего не отправляется. Процесс: диспетчер
-        фиксирует → инженер подтверждает причину → запись готова для истории ТОиР.
-      </p>
+      <p class="drawer-note" id="journalNote"></p>
       <div id="journalList"></div>
     </section>
 
     <section class="help" id="help" hidden aria-labelledby="helpTitle">
       <header>
-        <h2 id="helpTitle">Управление</h2>
-        <button type="button" class="btn icon" id="helpClose" aria-label="Закрыть">×</button>
+        <h2 id="helpTitle" data-i18n="help.title">Управление</h2>
+        <button type="button" class="btn icon" id="helpClose" data-i18n-aria="help.close">×</button>
       </header>
       <dl>
-        <dt><kbd>Пробел</kbd></dt>
-        <dd>пауза / воспроизведение</dd>
+        <dt><kbd data-i18n="help.space.key">Пробел</kbd></dt>
+        <dd data-i18n="help.space"></dd>
         <dt><kbd>←</kbd> <kbd>→</kbd></dt>
-        <dd>шаг replay назад / вперёд</dd>
+        <dd data-i18n="help.arrows"></dd>
         <dt><kbd>[</kbd> <kbd>]</kbd></dt>
-        <dd>предыдущий / следующий вагон</dd>
+        <dd data-i18n="help.brackets"></dd>
         <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt>
-        <dd>сеть / состав / вагон</dd>
+        <dd data-i18n="help.views"></dd>
         <dt><kbd>N</kbd></dt>
-        <dd>следующий поезд</dd>
+        <dd data-i18n="help.n"></dd>
         <dt><kbd>W</kbd></dt>
-        <dd>погода на маршрутах</dd>
+        <dd data-i18n="help.w"></dd>
         <dt><kbd>+</kbd> <kbd>−</kbd></dt>
-        <dd>приблизить / отдалить</dd>
+        <dd data-i18n="help.zoom"></dd>
         <dt><kbd>A</kbd></dt>
-        <dd>к самой серьёзной тревоге</dd>
+        <dd data-i18n="help.a"></dd>
         <dt><kbd>J</kbd></dt>
-        <dd>демо-журнал</dd>
+        <dd data-i18n="help.j"></dd>
+        <dt><kbd>L</kbd></dt>
+        <dd data-i18n="help.l"></dd>
         <dt><kbd>Esc</kbd></dt>
-        <dd>шаг назад: вагон → состав → сеть</dd>
-        <dt>Мышь</dt>
-        <dd>перетащить: вращать · правая кнопка: сдвиг · колесо: масштаб · клик по вагону: открыть</dd>
+        <dd data-i18n="help.esc"></dd>
+        <dt data-i18n="help.mouse">Мышь</dt>
+        <dd data-i18n="help.mouseText"></dd>
       </dl>
       <p class="muted" id="maeLine"></p>
     </section>

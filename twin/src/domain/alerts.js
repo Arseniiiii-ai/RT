@@ -1,4 +1,5 @@
 import { durationLabel, sourceLabel } from "./time.js";
+import { t, decimal } from "../i18n.js";
 
 /**
  * Alert rules shown in the interface. The 2 °C threshold is an illustrative
@@ -11,10 +12,10 @@ export const BASELINE_MAE_C = 0.3837;
 
 /** One definition of each status: label, icon, priority and colour (3D, canvas and CSS use the same hex). */
 export const STATUS = {
-  alert: { label: "Измерено превышение", icon: "!", rank: 3, color: "#ff5a5c", flagged: true },
-  forecast: { label: "Прогноз превышения", icon: "↗", rank: 2, color: "#ffb02e", flagged: true },
-  ok: { label: "В пределах порога", icon: "✓", rank: 1, color: "#3ddbc4", flagged: false },
-  nodata: { label: "Нет телеметрии", icon: "∅", rank: 0, color: "#56646b", flagged: false },
+  alert: { icon: "!", rank: 3, color: "#ff5a5c", flagged: true, get label() { return t("status.alert"); } },
+  forecast: { icon: "↗", rank: 2, color: "#ffb02e", flagged: true, get label() { return t("status.forecast"); } },
+  ok: { icon: "✓", rank: 1, color: "#3ddbc4", flagged: false, get label() { return t("status.ok"); } },
+  nodata: { icon: "∅", rank: 0, color: "#56646b", flagged: false, get label() { return t("status.nodata"); } },
 };
 
 export function statusOf(reading) {
@@ -25,7 +26,7 @@ export function statusOf(reading) {
 }
 
 export const fmt = (value, digits = 1) =>
-  value == null || Number.isNaN(value) ? "—" : Number(value).toFixed(digits).replace(".", ",");
+  value == null || Number.isNaN(value) ? "—" : Number(value).toFixed(digits).replace(".", decimal());
 export const fmtC = (value, digits = 1) => `${fmt(value, digits)} °C`;
 export const signed = (value, digits = 1) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${fmt(Math.abs(value), digits)}`;
 
@@ -95,29 +96,19 @@ export function explain(telemetry, position, i) {
   if (!reading && telemetry.binding(position)) {
     return {
       status,
-      headline: "В этом шаге нет измерения",
-      facts: [
-        {
-          kind: "gap",
-          text: "Датчик за этой позицией закреплён, но в источнике нет строки на этот момент. RT показывает пропуск, а не последнее известное значение.",
-        },
-      ],
+      headline: t("ex.gap.head"),
+      facts: [{ kind: "gap", text: t("ex.gap.fact") }],
       hypotheses: [],
-      action: { title: "Дождаться следующего измерения", text: "Если пропуски повторяются, проверить канал связи и бортовой регистратор." },
+      action: { title: t("ex.gap.action"), text: t("ex.gap.action.text") },
     };
   }
   if (!reading) {
     return {
       status,
-      headline: "Датчики этой позиции не подключены",
-      facts: [
-        { kind: "gap", text: "Нет ни одного измерения. RT не подставляет значения и не строит прогноз без данных." },
-      ],
+      headline: t("ex.none.head"),
+      facts: [{ kind: "gap", text: t("ex.none.fact") }],
       hypotheses: [],
-      action: {
-        title: "Подключить источник данных",
-        text: "Нужен идентификатор вагона и поток климатической телеметрии. До этого позиция видна в составе, но не контролируется.",
-      },
+      action: { title: t("ex.none.action"), text: t("ex.none.action.text") },
     };
   }
 
@@ -130,13 +121,19 @@ export function explain(telemetry, position, i) {
   const supplyMin = Math.min(...peers.map((p) => p.supply));
   const supplyMax = Math.max(...peers.map((p) => p.supply));
   const warmer = reading.deviation > 0;
-  const dir = warmer ? "теплее" : "холоднее";
+  const dir = warmer ? t("ex.warmer") : t("ex.colder");
   const facts = [];
   const hypotheses = [];
 
   facts.push({
     kind: "measured",
-    text: `Салон ${fmtC(reading.interior)} при уставке ${fmtC(reading.setpoint)}: на ${fmtC(reading.absDeviation)} ${dir}. Порог интерфейса ${fmtC(THRESHOLD_C)}.`,
+    text: t("ex.cabin", {
+      interior: fmtC(reading.interior),
+      setpoint: fmtC(reading.setpoint),
+      abs: fmtC(reading.absDeviation),
+      dir,
+      thr: fmtC(THRESHOLD_C),
+    }),
   });
 
   const supplyIsWarm = warmer && reading.supply >= reading.interior - 0.5;
@@ -144,28 +141,31 @@ export function explain(telemetry, position, i) {
   if (supplyIsWarm) {
     facts.push({
       kind: "measured",
-      text: `Подача воздуха ${fmtC(reading.supply)}, не холоднее салона. У ${peers.length} других вагонов с датчиками подача ${fmt(supplyMin)}…${fmtC(supplyMax)}.`,
+      text: t("ex.supply.warm", { supply: fmtC(reading.supply), n: peers.length, min: fmt(supplyMin), max: fmtC(supplyMax) }),
     });
   } else if (Math.abs(supplyAbovePeers) >= 1.5) {
     facts.push({
       kind: "measured",
-      text: `Подача воздуха ${fmtC(reading.supply)}, на ${fmtC(Math.abs(supplyAbovePeers))} ${supplyAbovePeers > 0 ? "теплее" : "холоднее"} медианы других вагонов (${fmtC(peerSupply)}).`,
+      text: t("ex.supply.peer", {
+        supply: fmtC(reading.supply),
+        d: fmtC(Math.abs(supplyAbovePeers)),
+        dir: supplyAbovePeers > 0 ? t("ex.warmer") : t("ex.colder"),
+        peer: fmtC(peerSupply),
+      }),
     });
   } else {
     facts.push({
       kind: "measured",
-      text: `Подача воздуха ${fmtC(reading.supply)}, близко к другим вагонам (медиана ${fmtC(peerSupply)}).`,
+      text: t("ex.supply.near", { supply: fmtC(reading.supply), peer: fmtC(peerSupply) }),
     });
   }
 
   const localOnly = peerAbs < THRESHOLD_C * 0.5;
   facts.push({
     kind: "measured",
-    text: localOnly
-      ? `У других вагонов медианное отклонение ${fmtC(peerAbs)}: отклонение локальное, общая погода его не объясняет.`
-      : `У других вагонов медианное отклонение тоже заметное (${fmtC(peerAbs)}): возможен общий фактор.`,
+    text: t(localOnly ? "ex.local" : "ex.common", { peer: fmtC(peerAbs) }),
   });
-  facts.push({ kind: "measured", text: `Снаружи ${fmtC(reading.outdoor)}.` });
+  facts.push({ kind: "measured", text: t("ex.outdoor", { t: fmtC(reading.outdoor) }) });
 
   if (status === "alert") {
     const run = currentRunMinutes(telemetry, position, i);
@@ -173,20 +173,24 @@ export function explain(telemetry, position, i) {
       kind: "measured",
       text:
         run.minutes > telemetry.meta.stepMinutes
-          ? `Превышение держится ${durationLabel(run.minutes)} подряд, с ${sourceLabel(run.startedAt)}${run.clippedByGap ? " (до этого пропуск в данных)" : ""}.`
-          : `Единичный ${telemetry.meta.stepMinutes}-минутный интервал превышения.`,
+          ? t("ex.run", {
+              dur: durationLabel(run.minutes),
+              start: sourceLabel(run.startedAt),
+              clip: run.clippedByGap ? t("ex.run.clip") : "",
+            })
+          : t("ex.single", { step: telemetry.meta.stepMinutes }),
     });
   }
 
   if (STATUS[status].flagged) {
     if (supplyIsWarm) {
-      hypotheses.push("Охлаждение не выдаёт холодный воздух: проверить компрессор и конденсатор кондиционера.");
-      hypotheses.push("Проверить датчик температуры подачи и положение заслонок.");
+      hypotheses.push(t("ex.hyp.cooling"));
+      hypotheses.push(t("ex.hyp.dampers"));
     } else if (!warmer) {
-      hypotheses.push("Проверить регулирование: уставка, работа подогрева, клапаны наружного воздуха.");
-      hypotheses.push("Проверить датчик температуры салона: единичное отклонение может быть ошибкой измерения.");
+      hypotheses.push(t("ex.hyp.control"));
+      hypotheses.push(t("ex.hyp.sensor"));
     } else {
-      hypotheses.push("Проверить нагрузку и герметичность салона: двери, окна, число пассажиров.");
+      hypotheses.push(t("ex.hyp.load"));
     }
   }
 
@@ -195,22 +199,14 @@ export function explain(telemetry, position, i) {
   let headline;
   let action;
   if (status === "alert") {
-    headline = supplyIsWarm
-      ? `Салон ${signed(reading.deviation)} °C к уставке, подаётся тёплый воздух`
-      : `Салон ${signed(reading.deviation)} °C к уставке`;
-    action = {
-      title: "Поручить проверку климатической установки",
-      text: "Диспетчер фиксирует событие. Инженер подтверждает или отклоняет причину, результат идёт в историю ТОиР.",
-    };
+    headline = t(supplyIsWarm ? "ex.head.alert.warm" : "ex.head.alert", { dev: signed(reading.deviation) });
+    action = { title: t("ex.act.alert"), text: t("ex.act.alert.text") };
   } else if (status === "forecast") {
-    headline = `Через 30 минут ожидается отклонение ${fmtC(forecast)}`;
-    action = {
-      title: "Усилить наблюдение",
-      text: "Сравнить следующие измерения с прогнозом. Это ещё не подтверждённая неисправность.",
-    };
+    headline = t("ex.head.forecast", { f: fmtC(forecast) });
+    action = { title: t("ex.act.forecast"), text: t("ex.act.forecast.text") };
   } else {
-    headline = `Отклонение ${fmtC(reading.absDeviation)}, ниже порога`;
-    action = { title: "Продолжать мониторинг", text: "Измеренное и прогнозное отклонение ниже выбранного порога." };
+    headline = t("ex.head.ok", { abs: fmtC(reading.absDeviation) });
+    action = { title: t("ex.act.ok"), text: t("ex.act.ok.text") };
   }
 
   return {

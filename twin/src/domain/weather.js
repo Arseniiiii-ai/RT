@@ -1,5 +1,6 @@
 import { parseLocal } from "../adapters/historical.js";
 import { fmt } from "./alerts.js";
+import { t } from "../i18n.js";
 
 /**
  * Weather from Open-Meteo, hourly per station (Asia/Almaty time).
@@ -8,13 +9,21 @@ import { fmt } from "./alerts.js";
  */
 export const WEATHER_MODES = {
   now: {
-    label: "Сейчас · прогноз",
-    long: "Open-Meteo, прогноз и последние сутки",
+    get label() {
+      return t("wxmode.now");
+    },
+    get long() {
+      return t("wxmode.now.long");
+    },
     dayShift: 0,
   },
   blizzard_2026_03: {
-    label: "Буран 10–11.03.2026",
-    long: "Open-Meteo ERA5 (архив). Погода 10–11 марта 2026 наложена на тот же график 30.11–01.12",
+    get label() {
+      return t("wxmode.blizzard.tab");
+    },
+    get long() {
+      return t("wxmode.blizzard.long");
+    },
     dayShift: Math.round((parseLocal("2026-03-10T00:00") - parseLocal("2026-11-30T00:00")) / 86400000),
     source:
       "https://rail-news.kz/ru/passenger-transportation/23182-qtz-tas-zoldardyn-zabyluyna-bailanysty-390-zolausyny-poiyzben-zetkizdi.html",
@@ -31,43 +40,37 @@ export const WEATHER_RULES = [
     id: "storm",
     level: 2,
     test: (w) => w.gust >= 20,
-    label: "Штормовой ветер",
-    text: (w) => `порывы ${fmt(w.gust, 0)} м/с`,
+    text: (w) => t("rule.gusts", { g: fmt(w.gust, 0) }),
   },
   {
     id: "blizzard",
     level: 2,
     test: (w) => w.snow >= 0.3 && w.gust >= 12,
-    label: "Метель",
-    text: (w) => `снег ${fmt(w.snow, 1)} см/ч, порывы ${fmt(w.gust, 0)} м/с`,
+    text: (w) => `${fmt(w.snow, 1)} ${t("unit.cmh")}, ${t("rule.gusts", { g: fmt(w.gust, 0) })}`,
   },
   {
     id: "frost",
     level: 1,
     test: (w) => w.t <= -25,
-    label: "Сильный мороз",
-    text: (w) => `${fmt(w.t, 0)} °C: высокая нагрузка на отопление`,
+    text: (w) => `${fmt(w.t, 0)} °C`,
   },
   {
     id: "heat",
     level: 2,
     test: (w) => w.t >= 35,
-    label: "Жара",
-    text: (w) => `${fmt(w.t, 0)} °C: ограничение скорости, нагрузка на кондиционер`,
+    text: (w) => `${fmt(w.t, 0)} °C`,
   },
   {
     id: "snow",
     level: 1,
     test: (w) => w.snow >= 0.1 && w.gust < 12,
-    label: "Снегопад",
-    text: (w) => `${fmt(w.snow, 1)} см/ч`,
+    text: (w) => `${fmt(w.snow, 1)} ${t("unit.cmh")}`,
   },
   {
     id: "wind",
     level: 1,
     test: (w) => w.gust >= 15 && w.gust < 20,
-    label: "Сильный ветер",
-    text: (w) => `порывы ${fmt(w.gust, 0)} м/с`,
+    text: (w) => t("rule.gusts", { g: fmt(w.gust, 0) }),
   },
 ];
 
@@ -99,7 +102,7 @@ export function createWeather(network) {
     return WEATHER_RULES.filter((rule) => rule.test(w)).map((rule) => ({
       id: rule.id,
       level: rule.level,
-      label: rule.label,
+      label: t(`rule.${rule.id}`),
       text: rule.text(w),
     }));
   }
