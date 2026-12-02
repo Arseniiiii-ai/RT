@@ -1828,13 +1828,14 @@ body.demo-on .demo-btn { background: rgba(95, 227, 211, 0.2); }
 .info .prov { margin-top: 8px; }
 
 /* demo bar for the pitch */
-.demo-bar { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 12; width: min(560px, calc(100% - 32px)); padding: 12px 14px; border-radius: 14px; background: rgba(6, 20, 27, 0.94); border: 1px solid rgba(95, 227, 211, 0.55); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); display: grid; gap: 4px; }
+.demo-bar { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 12; width: min(560px, calc(100% - 32px)); padding: 12px 14px; border-radius: 14px; background: rgba(6, 20, 27, 0.94); border: 1px solid rgba(95, 227, 211, 0.55); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); display: grid; align-content: start; grid-auto-rows: min-content; gap: 4px; }
 .demo-bar[hidden] { display: none; }
 .demo-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--accent); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .demo-meta small { color: var(--faint); text-transform: none; letter-spacing: 0; font-weight: 500; }
 .demo-bar b { font-size: 17px; }
 .demo-bar p { margin: 0; color: #d1e2e6; font-size: 13px; }
-.demo-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 4px; }
+.demo-actions { display: flex; gap: 6px; justify-content: flex-end; align-items: center; margin-top: 4px; }
+.demo-actions .btn { min-height: 36px; white-space: nowrap; }
 .demo-actions .btn[disabled] { opacity: 0.35; cursor: default; }
 
 /* top bar on projectors and small laptops (about 1000 to 1280 px) */
@@ -1852,14 +1853,20 @@ body.demo-on .demo-btn { background: rgba(95, 227, 211, 0.2); }
   .tab-scroll { overflow: visible; }
   .top-actions { flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-start; min-width: 0; }
   .lab-link { display: none; }
-  .demo-bar { position: fixed; bottom: 12px; }
+  .demo-bar { position: fixed; top: auto; bottom: max(12px, env(safe-area-inset-bottom)); width: min(560px, calc(100vw - 24px)); max-height: min(45dvh, 240px); overflow-y: auto; }
 }
 .trip-clock small { white-space: nowrap; }
 @media (max-width: 1600px) {
   .source small { display: none; }
 }
 .demo-actions .btn { width: auto; flex: none; }
+.demo-actions .btn.icon { width: 36px; min-width: 36px; height: 36px; padding: 0; }
 .demo-bar p { font-size: 12.5px; }
+@media (max-width: 480px) {
+  .demo-bar { padding: 10px 12px; }
+  .demo-meta small { display: none; }
+  .demo-bar b { font-size: 15px; }
+}
 
 /* ---------- virtual sensor estimates ---------- */
 .cs-car.estimate { border-style: dashed; border-color: rgba(111, 179, 194, 0.55); }
